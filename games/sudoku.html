@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数独大全 · 12 玩法 × 10 题</title>
+<style>
+  :root {
+    --bg: #f4f2ec;
+    --surface: #ffffff;
+    --surface-2: #eceae2;
+    --ink: #1c2430;
+    --ink-muted: #647080;
+    --border: #d5d1c6;
+    --grid-thin: #c9c5b8;
+    --grid-thick: #263040;
+    --accent: #3b5bdb;
+    --accent-soft: #e7ecfc;
+    --same: #dbe4ff;
+    --peer: #f2f4f8;
+    --knight: #fff0e6;
+    --diag-bg: #f0f3ff;
+    --win-bg: #e9f2ee;
+    --given: #18202c;
+    --user: #2b4fd6;
+    --note: #5c6778;
+    --err: #d92d20;
+    --err-bg: #fee4e2;
+    --ok: #067647;
+    --ok-bg: #dcfae6;
+    --thermo: #cbd5e1;
+    --thermo-bulb: #b8c4d4;
+    --arrow: #64748b;
+    --cage: #475569;
+    --badge-bg: rgba(255,255,255,0.92);
+    --parity-odd: rgba(59,91,219,0.11);
+    --parity-even: rgba(15,118,110,0.11);
+    --shadow: 0 8px 28px rgba(24,32,44,0.08);
+    --radius: 14px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f141c;
+    --surface: #18202c;
+    --surface-2: #222c3c;
+    --ink: #e8edf5;
+    --ink-muted: #93a1b5;
+    --border: #2c384b;
+    --grid-thin: #2d394c;
+    --grid-thick: #8ea0b8;
+    --accent: #748ffc;
+    --accent-soft: rgba(116,143,252,0.18);
+    --same: rgba(116,143,252,0.28);
+    --peer: rgba(255,255,255,0.04);
+    --knight: rgba(251,146,60,0.14);
+    --diag-bg: rgba(116,143,252,0.09);
+    --win-bg: rgba(52,211,153,0.10);
+    --given: #f1f5f9;
+    --user: #8da2fb;
+    --note: #94a3b8;
+    --err: #f97066;
+    --err-bg: rgba(217,45,32,0.24);
+    --ok: #32d583;
+    --ok-bg: rgba(6,118,71,0.25);
+    --thermo: #3b475a;
+    --thermo-bulb: #4a576e;
+    --arrow: #94a3b8;
+    --cage: #94a3b8;
+    --badge-bg: rgba(24,32,44,0.94);
+    --parity-odd: rgba(116,143,252,0.18);
+    --parity-even: rgba(45,212,191,0.16);
+    --shadow: 0 10px 32px rgba(0,0,0,0.38);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 5px;
+    flex-shrink: 0;
+  }
+  .brand-logo span { background: rgba(255,255,255,0.88); border-radius: 1px; }
+  .brand-logo span:nth-child(even) { opacity: 0.45; }
+  .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .brand-sub { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 9px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+
+  .app {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 260px;
+    gap: 18px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 28px;
+    align-items: start;
+  }
+
+  /* Variant Sidebar */
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: var(--shadow);
+  }
+  .side-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    padding: 4px 8px 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .variant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .v-btn {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .v-btn:hover { background: var(--surface-2); }
+  .v-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .v-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .v-icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .v-btn.active .v-icon { background: var(--accent); color: #fff; }
+  .v-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-en { font-size: 10.5px; color: var(--ink-muted); }
+  .v-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .v-count.done { color: var(--ok); }
+
+  /* Center Board Stage */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .level-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .lvl-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s;
+    font-variant-numeric: tabular-nums;
+  }
+  .lvl-btn:hover { border-color: var(--accent); }
+  .lvl-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .lvl-btn.solved {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .lvl-btn.active.solved {
+    background: var(--ok);
+    color: #fff;
+  }
+  .lvl-diff { font-size: 10.5px; opacity: 0.78; font-weight: 500; }
+
+  .rule-bar {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rule-bar strong { color: var(--ink); }
+
+  .board-wrap {
+    position: relative;
+    width: min(100%, 540px);
+    aspect-ratio: 1 / 1;
+    background: var(--surface);
+    border: 3px solid var(--grid-thick);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    user-select: none;
+    overflow: hidden;
+  }
+  .board-grid {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    z-index: 2;
+  }
+  .svg-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .svg-underlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--grid-thin);
+    border-bottom: 1px solid var(--grid-thin);
+    cursor: pointer;
+    font-size: clamp(18px, 4.2vw, 31px);
+    font-weight: 500;
+    line-height: 1;
+    transition: background-color 0.08s;
+    color: var(--user);
+    background: transparent;
+  }
+  .cell.given { color: var(--given); font-weight: 700; }
+  .cell.diag-tint { background: var(--diag-bg); }
+  .cell.win-tint { background: var(--win-bg); }
+  .cell.peer { background: var(--peer); }
+  .cell.knight-peer { background: var(--knight); }
+  .cell.same { background: var(--same); }
+  .cell.selected {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2.5px var(--accent);
+    z-index: 4;
+  }
+  .cell.conflict {
+    background: var(--err-bg);
+    color: var(--err);
+  }
+  .cell.hint-flash {
+    animation: hintPulse 0.9s ease;
+  }
+  @keyframes hintPulse {
+    0% { background: rgba(50,213,131,0.55); }
+    100% { background: var(--accent-soft); }
+  }
+
+  .cell .val { position: relative; z-index: 2; }
+  .notes-grid {
+    position: absolute;
+    inset: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .notes-grid.mini {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .notes-grid span {
+    font-size: clamp(8px, 1.35vw, 11px);
+    font-weight: 600;
+    color: var(--note);
+    line-height: 1;
+  }
+  .notes-grid span.hl-note {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .pause-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .pause-veil.show { display: flex; }
+
+  /* Controls Panel */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; }
+  .stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .act-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.14s;
+  }
+  .act-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+  .act-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .act-ico { font-size: 15px; line-height: 1; }
+  .act-sub { font-size: 10px; opacity: 0.72; }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .num-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 4px 8px;
+    font-size: 21px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.06s, background 0.12s, border-color 0.12s;
+  }
+  .num-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .num-btn:active { transform: scale(0.95); }
+  .num-btn.done { opacity: 0.34; }
+  .num-rem { font-size: 10px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  .kbd-help {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .reset-confirm {
+    display: none;
+    background: var(--err-bg);
+    border: 1px solid var(--err);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    color: var(--ink);
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .reset-confirm.show { display: flex; }
+  .mini-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn.danger { background: var(--err); color: #fff; }
+  .mini-btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,20,28,0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 22px;
+    width: min(100%, 380px);
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .modal-emoji { font-size: 40px; margin-bottom: 6px; }
+  .modal h2 { font-size: 20px; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--ink-muted); margin-bottom: 16px; }
+  .modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .modal-btns {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .primary-btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .secondary-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Responsive */
+  @media (max-width: 1060px) {
+    .app {
+      grid-template-columns: 1fr;
+      max-width: 640px;
+      padding: 12px 12px 24px;
+      gap: 12px;
+    }
+    .sidebar { padding: 8px; }
+    .variant-list {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .v-btn {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 6px 10px;
+    }
+    .v-en { display: none; }
+    .numpad { grid-template-columns: repeat(9, 1fr); }
+    .numpad.mini { grid-template-columns: repeat(6, 1fr); }
+    .num-btn { padding: 8px 2px; font-size: 18px; }
+    .action-grid { grid-template-columns: repeat(6, 1fr); }
+    .act-sub { display: none; }
+    .kbd-help { display: none; }
+  }
+  @media (max-width: 520px) {
+    header { padding: 10px 12px; }
+    .brand-sub { display: none; }
+    .numpad { grid-template-columns: repeat(5, 1fr); }
+    .numpad.mini { grid-template-columns: repeat(6, 1fr); }
+    .action-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+    <div>
+      <div class="brand-title">数独大全</div>
+      <div class="brand-sub">12 种经典与变体玩法 · 共 120 道校验题库</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill" id="overallProgress" title="总通关进度">已通 0 / 120</div>
+    <button class="icon-btn" id="pauseBtn" type="button">⏸ 暂停</button>
+    <button class="icon-btn" id="themeBtn" type="button">🌙 深色</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="sidebar">
+    <div class="side-title">
+      <span>选择玩法</span>
+      <span>12 种</span>
+    </div>
+    <div class="variant-list" id="variantList"></div>
+  </aside>
+
+  <section class="stage">
+    <div class="level-strip" id="levelStrip"></div>
+    <div class="rule-bar">
+      <div id="ruleText"></div>
+      <strong id="clueBadge" style="white-space:nowrap;font-size:11.5px;"></strong>
+    </div>
+    <div class="board-wrap" id="boardWrap">
+      <svg class="svg-underlay" id="svgUnderlay" aria-hidden="true"></svg>
+      <div class="board-grid" id="boardGrid" role="grid" aria-label="数独棋盘"></div>
+      <svg class="svg-overlay" id="svgOverlay" aria-hidden="true"></svg>
+      <div class="pause-veil" id="pauseVeil">
+        <div style="font-size:32px;">⏸</div>
+        <div style="font-weight:700;font-size:16px;">已暂停计时</div>
+        <button class="primary-btn" id="resumeBtn" type="button">继续解题</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="controls">
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-label">用时</div>
+        <div class="stat-val" id="timerVal">00:00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">冲突</div>
+        <div class="stat-val" id="conflictVal">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">已填</div>
+        <div class="stat-val" id="filledVal">0/81</div>
+      </div>
+    </div>
+
+    <div class="action-grid">
+      <button class="act-btn" id="noteBtn" type="button">
+        <span class="act-ico">✏️</span>
+        <span>笔记</span>
+        <span class="act-sub">N</span>
+      </button>
+      <button class="act-btn" id="undoBtn" type="button">
+        <span class="act-ico">↩️</span>
+        <span>撤销</span>
+        <span class="act-sub">Z</span>
+      </button>
+      <button class="act-btn" id="eraseBtn" type="button">
+        <span class="act-ico">⌫</span>
+        <span>擦除</span>
+        <span class="act-sub">Del</span>
+      </button>
+      <button class="act-btn" id="hintBtn" type="button">
+        <span class="act-ico">💡</span>
+        <span>提示</span>
+        <span class="act-sub">H</span>
+      </button>
+      <button class="act-btn" id="checkBtn" type="button">
+        <span class="act-ico">✅</span>
+        <span>校验</span>
+        <span class="act-sub">对答案</span>
+      </button>
+      <button class="act-btn" id="resetBtn" type="button">
+        <span class="act-ico">🔄</span>
+        <span>重开</span>
+        <span class="act-sub">清空</span>
+      </button>
+    </div>
+
+    <div class="reset-confirm" id="resetConfirm">
+      <span>确定重开当前关卡？</span>
+      <div style="display:flex;gap:5px;">
+        <button class="mini-btn ghost" id="resetCancel" type="button">取消</button>
+        <button class="mini-btn danger" id="resetYes" type="button">重开</button>
+      </div>
+    </div>
+
+    <div class="numpad" id="numpad"></div>
+
+    <div class="kbd-help">
+      <div><span class="kbd">↑↓←→</span> / <span class="kbd">WASD</span> 移动选格 · <span class="kbd">1–9</span> 填数或候选</div>
+      <div><span class="kbd">N</span> 笔记 · <span class="kbd">Z</span> 撤销 · <span class="kbd">Del</span> 擦除 · <span class="kbd">H</span> 提示</div>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <h2 id="winTitle">恭喜通关！</h2>
+    <p id="winSub"></p>
+    <div class="modal-stats">
+      <div class="stat-box">
+        <div class="stat-label">本关用时</div>
+        <div class="stat-val" id="winTime">00:00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">当前玩法进度</div>
+        <div class="stat-val" id="winProgress">1 / 10</div>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="secondary-btn" id="winClose" type="button">留在本关</button>
+      <button class="primary-btn" id="winNext" type="button">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUDOKU_DATA = {"variants":[{"id":"classic","name":"标准数独","en":"Classic","size":9,"rule":"每行、每列、每个 3×3 宫内数字 1–9 不重复。","puzzles":[{"id":"classic_1","level":1,"diff":"入门","clues":46,"puzzle":[[8,4,6,3,5,0,0,1,2],[0,0,2,4,8,0,0,0,0],[5,0,0,9,1,0,0,8,6],[0,1,0,8,7,0,5,2,0],[0,8,4,5,2,3,0,6,0],[2,0,0,0,6,0,8,0,0],[4,0,1,0,3,0,2,0,5],[9,2,0,6,4,0,0,0,8],[0,7,8,2,9,5,6,0,1]],"solution":[[8,4,6,3,5,7,9,1,2],[1,9,2,4,8,6,3,5,7],[5,3,7,9,1,2,4,8,6],[6,1,9,8,7,4,5,2,3],[7,8,4,5,2,3,1,6,9],[2,5,3,1,6,9,8,7,4],[4,6,1,7,3,8,2,9,5],[9,2,5,6,4,1,7,3,8],[3,7,8,2,9,5,6,4,1]]},{"id":"classic_2","level":2,"diff":"入门","clues":42,"puzzle":[[0,3,4,0,1,0,0,0,0],[0,6,0,4,0,0,5,0,0],[0,1,0,0,8,0,4,0,0],[6,7,8,0,0,3,0,5,0],[1,9,5,7,6,8,2,4,3],[0,0,2,0,9,1,0,7,6],[4,0,0,0,5,9,6,8,7],[0,8,6,3,0,4,9,0,5],[0,0,0,0,7,0,3,0,0]],"solution":[[2,3,4,9,1,5,7,6,8],[8,6,7,4,3,2,5,9,1],[5,1,9,6,8,7,4,3,2],[6,7,8,2,4,3,1,5,9],[1,9,5,7,6,8,2,4,3],[3,4,2,5,9,1,8,7,6],[4,2,3,1,5,9,6,8,7],[7,8,6,3,2,4,9,1,5],[9,5,1,8,7,6,3,2,4]]},{"id":"classic_3","level":3,"diff":"简单","clues":38,"puzzle":[[3,5,6,2,7,0,0,0,0],[0,0,0,3,0,5,7,2,0],[9,7,0,0,4,0,6,3,0],[0,6,0,9,0,7,4,8,0],[0,0,0,0,0,0,3,0,0],[1,0,8,5,3,6,0,9,0],[0,0,0,0,5,0,0,7,2],[0,3,5,0,0,2,0,1,4],[2,0,7,4,0,0,0,6,0]],"solution":[[3,5,6,2,7,9,1,4,8],[8,1,4,3,6,5,7,2,9],[9,7,2,8,4,1,6,3,5],[5,6,3,9,2,7,4,8,1],[7,2,9,1,8,4,3,5,6],[1,4,8,5,3,6,2,9,7],[4,8,1,6,5,3,9,7,2],[6,3,5,7,9,2,8,1,4],[2,9,7,4,1,8,5,6,3]]},{"id":"classic_4","level":4,"diff":"简单","clues":36,"puzzle":[[0,0,0,1,0,3,0,5,0],[0,0,5,0,0,0,0,3,0],[0,4,1,0,0,5,6,0,7],[2,0,0,0,3,0,0,0,0],[0,3,4,8,5,9,0,0,2],[5,0,9,0,7,2,4,0,3],[0,0,3,0,9,0,2,7,6],[9,0,0,0,0,0,0,4,1],[0,2,0,3,0,4,5,0,0]],"solution":[[7,6,2,1,4,3,9,5,8],[8,9,5,2,6,7,1,3,4],[3,4,1,9,8,5,6,2,7],[2,7,6,4,3,1,8,9,5],[1,3,4,8,5,9,7,6,2],[5,8,9,6,7,2,4,1,3],[4,1,3,5,9,8,2,7,6],[9,5,8,7,2,6,3,4,1],[6,2,7,3,1,4,5,8,9]]},{"id":"classic_5","level":5,"diff":"中等","clues":33,"puzzle":[[0,0,0,0,0,0,0,4,2],[0,3,0,4,0,0,0,1,0],[4,2,8,0,0,0,0,0,3],[0,0,0,0,4,3,0,0,0],[8,0,0,0,0,0,0,7,0],[6,0,0,0,5,0,0,8,4],[0,0,0,2,0,0,1,9,7],[0,7,0,3,0,5,0,2,6],[2,6,4,9,7,1,0,3,0]],"solution":[[1,9,6,5,3,7,8,4,2],[5,3,7,4,2,8,6,1,9],[4,2,8,1,9,6,7,5,3],[7,5,9,8,4,3,2,6,1],[8,4,3,6,1,2,9,7,5],[6,1,2,7,5,9,3,8,4],[3,8,5,2,6,4,1,9,7],[9,7,1,3,8,5,4,2,6],[2,6,4,9,7,1,5,3,8]]},{"id":"classic_6","level":6,"diff":"中等","clues":31,"puzzle":[[0,0,0,8,0,0,0,0,0],[0,0,6,0,0,0,3,0,0],[8,0,0,7,0,0,0,1,0],[0,8,0,0,2,0,9,3,1],[1,0,0,0,0,0,0,0,6],[6,7,2,1,0,0,8,0,0],[4,0,7,0,9,0,1,8,0],[3,1,0,0,0,0,0,9,2],[2,6,9,0,8,0,0,0,0]],"solution":[[9,2,1,8,5,3,4,6,7],[7,4,6,9,1,2,3,5,8],[8,3,5,7,6,4,2,1,9],[5,8,4,6,2,7,9,3,1],[1,9,3,5,4,8,7,2,6],[6,7,2,1,3,9,8,4,5],[4,5,7,2,9,6,1,8,3],[3,1,8,4,7,5,6,9,2],[2,6,9,3,8,1,5,7,4]]},{"id":"classic_7","level":7,"diff":"困难","clues":29,"puzzle":[[6,7,8,0,0,3,5,4,0],[0,0,0,0,0,8,0,0,1],[0,0,1,4,0,0,0,6,8],[0,5,0,0,0,0,0,0,0],[1,9,0,0,0,5,0,0,0],[0,6,0,0,1,9,0,0,5],[0,0,0,0,2,0,8,0,6],[0,4,0,7,8,0,0,0,0],[7,0,0,0,0,0,2,0,4]],"solution":[[6,7,8,1,9,3,5,4,2],[5,2,4,6,7,8,3,9,1],[9,3,1,4,5,2,7,6,8],[4,5,2,8,6,7,9,1,3],[1,9,3,2,4,5,6,8,7],[8,6,7,3,1,9,4,2,5],[3,1,9,5,2,4,8,7,6],[2,4,5,7,8,6,1,3,9],[7,8,6,9,3,1,2,5,4]]},{"id":"classic_8","level":8,"diff":"困难","clues":27,"puzzle":[[0,4,0,0,8,0,0,3,5],[5,0,3,0,0,7,0,0,0],[2,8,1,0,0,0,0,0,9],[8,0,2,0,0,0,0,0,0],[0,0,9,8,0,0,0,0,0],[0,0,5,4,0,0,0,0,2],[0,0,0,0,9,4,0,0,0],[1,0,0,0,6,3,0,4,0],[7,0,0,0,2,0,0,0,3]],"solution":[[9,4,7,2,8,1,6,3,5],[5,6,3,9,4,7,2,8,1],[2,8,1,6,3,5,4,7,9],[8,1,2,3,5,6,7,9,4],[4,7,9,8,1,2,3,5,6],[6,3,5,4,7,9,8,1,2],[3,5,6,7,9,4,1,2,8],[1,2,8,5,6,3,9,4,7],[7,9,4,1,2,8,5,6,3]]},{"id":"classic_9","level":9,"diff":"大师","clues":25,"puzzle":[[0,0,6,0,0,0,2,5,0],[5,2,0,0,6,0,0,0,0],[0,0,7,0,0,9,0,0,0],[3,0,0,0,4,0,9,2,5],[2,9,0,0,0,0,0,0,0],[0,7,4,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,1,0,0,8,0,5,0,2],[7,0,0,0,0,0,1,0,3]],"solution":[[1,3,6,8,7,4,2,5,9],[5,2,9,3,6,1,7,8,4],[4,8,7,5,2,9,3,1,6],[3,6,1,7,4,8,9,2,5],[2,9,5,6,1,3,4,7,8],[8,7,4,2,9,5,6,3,1],[9,5,2,1,3,6,8,4,7],[6,1,3,4,8,7,5,9,2],[7,4,8,9,5,2,1,6,3]]},{"id":"classic_10","level":10,"diff":"大师","clues":24,"puzzle":[[0,0,5,0,0,0,0,0,0],[0,0,0,5,0,0,7,1,3],[1,3,0,0,0,0,6,0,0],[0,8,4,0,6,5,1,3,7],[0,5,0,0,0,0,4,0,0],[3,0,1,0,0,0,0,0,0],[0,0,0,0,8,0,0,0,0],[5,0,0,0,0,0,0,8,0],[8,0,0,0,0,0,3,0,0]],"solution":[[2,6,5,1,3,7,8,4,9],[4,9,8,5,2,6,7,1,3],[1,3,7,8,4,9,6,5,2],[9,8,4,2,6,5,1,3,7],[6,5,2,3,7,1,4,9,8],[3,7,1,4,9,8,5,2,6],[7,1,3,9,8,4,2,6,5],[5,2,6,7,1,3,9,8,4],[8,4,9,6,5,2,3,7,1]]}]},{"id":"mini6","name":"迷你数独","en":"Mini 6×6","size":6,"rule":"6×6 棋盘，每行、每列、每个 2×3 宫内数字 1–6 不重复。","puzzles":[{"id":"mini6_1","level":1,"diff":"入门","clues":20,"puzzle":[[0,0,0,2,5,0],[5,2,0,6,3,1],[0,5,0,3,1,2],[0,3,0,5,0,0],[6,4,0,0,0,0],[0,1,5,4,6,3]],"solution":[[3,6,1,2,5,4],[5,2,4,6,3,1],[4,5,6,3,1,2],[1,3,2,5,4,6],[6,4,3,1,2,5],[2,1,5,4,6,3]]},{"id":"mini6_2","level":2,"diff":"入门","clues":18,"puzzle":[[0,0,0,0,1,3],[0,0,1,4,0,0],[3,0,0,5,0,0],[0,2,6,0,4,1],[1,0,5,2,3,0],[0,6,0,1,5,4]],"solution":[[4,5,2,6,1,3],[6,3,1,4,2,5],[3,1,4,5,6,2],[5,2,6,3,4,1],[1,4,5,2,3,6],[2,6,3,1,5,4]]},{"id":"mini6_3","level":3,"diff":"简单","clues":17,"puzzle":[[6,1,0,0,3,4],[5,0,3,0,0,0],[4,3,0,0,0,0],[1,0,5,4,0,3],[3,0,0,2,4,5],[0,0,0,0,1,0]],"solution":[[6,1,2,5,3,4],[5,4,3,6,2,1],[4,3,6,1,5,2],[1,2,5,4,6,3],[3,6,1,2,4,5],[2,5,4,3,1,6]]},{"id":"mini6_4","level":4,"diff":"简单","clues":16,"puzzle":[[0,6,0,0,0,0],[3,0,5,0,2,6],[0,0,0,5,6,0],[5,0,0,2,1,0],[6,0,3,1,0,5],[1,0,0,0,3,0]],"solution":[[4,6,2,3,5,1],[3,1,5,4,2,6],[2,3,1,5,6,4],[5,4,6,2,1,3],[6,2,3,1,4,5],[1,5,4,6,3,2]]},{"id":"mini6_5","level":5,"diff":"中等","clues":15,"puzzle":[[0,0,0,6,4,1],[0,0,0,3,0,0],[0,0,0,0,3,0],[3,4,1,0,0,5],[2,0,0,5,1,0],[1,6,0,0,2,0]],"solution":[[5,2,3,6,4,1],[4,1,6,3,5,2],[6,5,2,1,3,4],[3,4,1,2,6,5],[2,3,4,5,1,6],[1,6,5,4,2,3]]},{"id":"mini6_6","level":6,"diff":"中等","clues":14,"puzzle":[[4,0,0,1,2,0],[1,2,6,0,0,0],[2,0,4,3,0,1],[0,0,0,0,0,4],[0,4,0,0,1,0],[0,0,2,0,0,0]],"solution":[[4,3,5,1,2,6],[1,2,6,4,3,5],[2,6,4,3,5,1],[3,5,1,2,6,4],[6,4,3,5,1,2],[5,1,2,6,4,3]]},{"id":"mini6_7","level":7,"diff":"困难","clues":13,"puzzle":[[0,6,0,0,0,0],[4,0,0,0,1,6],[2,3,4,0,0,0],[0,5,0,0,0,0],[0,0,6,0,3,0],[0,1,0,6,0,4]],"solution":[[1,6,3,5,4,2],[4,2,5,3,1,6],[2,3,4,1,6,5],[6,5,1,4,2,3],[5,4,6,2,3,1],[3,1,2,6,5,4]]},{"id":"mini6_8","level":8,"diff":"困难","clues":12,"puzzle":[[3,5,0,0,0,0],[0,2,0,5,3,4],[0,0,6,0,5,3],[5,0,0,0,0,6],[1,0,0,0,0,0],[0,0,0,0,0,0]],"solution":[[3,5,4,2,6,1],[6,2,1,5,3,4],[2,4,6,1,5,3],[5,1,3,4,2,6],[1,6,5,3,4,2],[4,3,2,6,1,5]]},{"id":"mini6_9","level":9,"diff":"大师","clues":11,"puzzle":[[0,0,0,0,6,0],[0,0,6,0,0,0],[3,5,0,0,0,0],[0,0,0,0,0,5],[6,0,0,5,0,0],[5,1,0,6,0,4]],"solution":[[1,2,5,4,6,3],[4,3,6,1,5,2],[3,5,4,2,1,6],[2,6,1,3,4,5],[6,4,2,5,3,1],[5,1,3,6,2,4]]},{"id":"mini6_10","level":10,"diff":"大师","clues":10,"puzzle":[[3,0,0,0,0,0],[1,6,0,0,0,0],[0,0,0,0,0,0],[0,2,1,0,4,0],[0,0,5,0,0,6],[0,3,0,4,0,0]],"solution":[[3,5,4,1,6,2],[1,6,2,3,5,4],[6,4,3,5,2,1],[5,2,1,6,4,3],[4,1,5,2,3,6],[2,3,6,4,1,5]]}]},{"id":"diagonal","name":"对角线数独","en":"X-Sudoku","size":9,"rule":"在标准规则基础上，两条主对角线上的数字 1–9 也不重复。","puzzles":[{"id":"diagonal_1","level":1,"diff":"入门","clues":44,"puzzle":[[0,2,8,5,4,0,0,1,0],[6,1,4,7,2,0,3,0,0],[7,0,0,0,0,1,0,8,4],[9,7,5,2,0,0,8,0,1],[0,0,0,1,8,5,7,9,0],[0,0,1,0,0,0,0,2,6],[0,0,0,0,1,0,4,7,8],[4,0,7,8,0,3,0,0,0],[1,8,0,0,7,4,9,3,5]],"solution":[[3,2,8,5,4,9,6,1,7],[6,1,4,7,2,8,3,5,9],[7,5,9,3,6,1,2,8,4],[9,7,5,2,3,6,8,4,1],[2,4,6,1,8,5,7,9,3],[8,3,1,4,9,7,5,2,6],[5,6,3,9,1,2,4,7,8],[4,9,7,8,5,3,1,6,2],[1,8,2,6,7,4,9,3,5]]},{"id":"diagonal_2","level":2,"diff":"入门","clues":40,"puzzle":[[0,1,3,0,8,0,4,0,0],[0,0,4,0,3,0,0,0,8],[9,8,0,0,0,2,1,0,3],[0,0,0,0,0,3,0,6,0],[4,9,0,5,0,6,3,8,7],[0,0,2,0,7,4,5,0,0],[0,0,0,2,9,0,8,4,0],[0,4,0,7,6,5,9,0,0],[0,2,9,3,0,8,0,5,1]],"solution":[[7,1,3,6,8,9,4,2,5],[2,5,4,1,3,7,6,9,8],[9,8,6,4,5,2,1,7,3],[8,7,5,9,1,3,2,6,4],[4,9,1,5,2,6,3,8,7],[3,6,2,8,7,4,5,1,9],[5,3,7,2,9,1,8,4,6],[1,4,8,7,6,5,9,3,2],[6,2,9,3,4,8,7,5,1]]},{"id":"diagonal_3","level":3,"diff":"简单","clues":36,"puzzle":[[0,7,3,0,0,2,6,4,5],[8,2,0,0,0,0,0,0,3],[6,4,0,0,7,0,8,9,0],[3,0,0,0,5,0,0,0,0],[7,9,2,1,3,0,5,0,0],[0,6,4,2,0,0,0,3,1],[2,0,6,0,0,0,4,0,0],[0,0,0,0,0,9,0,0,0],[0,0,7,4,0,3,0,1,8]],"solution":[[1,7,3,8,9,2,6,4,5],[8,2,9,6,4,5,1,7,3],[6,4,5,3,7,1,8,9,2],[3,8,1,9,5,4,7,2,6],[7,9,2,1,3,6,5,8,4],[5,6,4,2,8,7,9,3,1],[2,3,6,7,1,8,4,5,9],[4,1,8,5,2,9,3,6,7],[9,5,7,4,6,3,2,1,8]]},{"id":"diagonal_4","level":4,"diff":"简单","clues":34,"puzzle":[[5,0,0,8,0,2,0,3,0],[0,9,0,0,4,1,5,6,8],[0,0,0,0,0,0,4,0,0],[4,0,0,6,0,0,0,0,0],[6,0,0,0,0,0,0,1,0],[9,0,5,0,1,8,3,0,6],[2,7,0,0,0,0,1,8,3],[3,0,0,0,0,0,0,7,2],[8,0,1,0,3,7,9,0,0]],"solution":[[5,4,6,8,9,2,7,3,1],[7,9,2,3,4,1,5,6,8],[1,8,3,5,7,6,4,2,9],[4,1,8,6,5,3,2,9,7],[6,3,7,9,2,4,8,1,5],[9,2,5,7,1,8,3,4,6],[2,7,9,4,6,5,1,8,3],[3,5,4,1,8,9,6,7,2],[8,6,1,2,3,7,9,5,4]]},{"id":"diagonal_5","level":5,"diff":"中等","clues":32,"puzzle":[[0,0,0,1,0,0,0,0,0],[0,5,0,2,6,0,0,0,1],[6,0,1,0,7,0,3,0,0],[0,0,9,0,0,0,5,8,3],[4,0,3,0,9,0,1,0,6],[1,6,0,0,2,0,0,0,0],[0,4,6,7,0,1,0,0,5],[8,0,2,3,0,0,0,0,0],[0,3,0,9,0,0,0,0,8]],"solution":[[7,9,8,1,3,5,4,6,2],[3,5,4,2,6,9,8,7,1],[6,2,1,4,7,8,3,5,9],[2,7,9,6,1,4,5,8,3],[4,8,3,5,9,7,1,2,6],[1,6,5,8,2,3,7,9,4],[9,4,6,7,8,1,2,3,5],[8,1,2,3,5,6,9,4,7],[5,3,7,9,4,2,6,1,8]]},{"id":"diagonal_6","level":6,"diff":"中等","clues":30,"puzzle":[[0,0,0,0,9,2,3,0,7],[0,2,7,0,0,6,0,0,0],[9,1,0,0,0,0,0,0,0],[0,0,0,5,0,0,0,4,0],[0,0,1,0,8,0,5,3,0],[0,0,5,2,4,0,7,6,0],[7,0,0,9,2,0,0,0,0],[0,0,9,8,0,5,0,0,0],[5,0,2,0,0,0,4,8,0]],"solution":[[6,5,8,4,9,2,3,1,7],[3,2,7,1,5,6,8,9,4],[9,1,4,7,3,8,6,2,5],[2,3,6,5,7,1,9,4,8],[4,7,1,6,8,9,5,3,2],[8,9,5,2,4,3,7,6,1],[7,8,3,9,2,4,1,5,6],[1,4,9,8,6,5,2,7,3],[5,6,2,3,1,7,4,8,9]]},{"id":"diagonal_7","level":7,"diff":"困难","clues":28,"puzzle":[[0,0,0,6,2,3,0,0,0],[0,9,0,8,0,0,3,7,1],[0,0,0,0,0,7,0,0,6],[2,5,0,4,3,0,0,1,0],[1,3,0,0,0,0,0,4,0],[4,0,7,5,0,0,0,0,8],[0,0,0,2,0,0,5,0,0],[0,0,6,0,0,0,1,0,4],[0,0,0,1,0,0,0,0,0]],"solution":[[7,1,4,6,2,3,8,5,9],[6,9,2,8,5,4,3,7,1],[5,8,3,9,1,7,4,2,6],[2,5,9,4,3,8,6,1,7],[1,3,8,7,6,2,9,4,5],[4,6,7,5,9,1,2,3,8],[8,7,1,2,4,6,5,9,3],[9,2,6,3,7,5,1,8,4],[3,4,5,1,8,9,7,6,2]]},{"id":"diagonal_8","level":8,"diff":"困难","clues":26,"puzzle":[[0,7,9,0,3,0,4,0,0],[2,0,4,0,8,0,0,0,0],[0,0,0,6,4,0,0,0,7],[0,0,0,4,0,2,0,0,0],[0,9,0,3,7,0,1,0,0],[0,0,0,0,0,8,6,0,4],[0,0,0,8,9,0,0,0,0],[0,0,0,0,0,0,8,0,0],[8,2,0,0,6,0,7,0,0]],"solution":[[5,7,9,2,3,1,4,8,6],[2,6,4,7,8,5,9,1,3],[3,8,1,6,4,9,5,2,7],[6,5,7,4,1,2,3,9,8],[4,9,8,3,7,6,1,5,2],[1,3,2,9,5,8,6,7,4],[7,1,3,8,9,4,2,6,5],[9,4,6,5,2,7,8,3,1],[8,2,5,1,6,3,7,4,9]]},{"id":"diagonal_9","level":9,"diff":"大师","clues":25,"puzzle":[[0,9,3,7,0,8,0,0,0],[4,8,0,0,0,5,1,0,6],[0,0,0,0,1,4,7,9,0],[2,4,0,0,7,0,0,0,0],[0,0,0,0,0,0,0,1,0],[0,1,9,0,0,0,0,0,2],[3,0,0,0,4,0,0,0,0],[0,0,0,1,0,6,0,0,0],[0,0,0,0,0,0,0,0,4]],"solution":[[1,9,3,7,6,8,2,4,5],[4,8,7,9,2,5,1,3,6],[5,6,2,3,1,4,7,9,8],[2,4,5,6,7,1,3,8,9],[6,3,8,5,9,2,4,1,7],[7,1,9,4,8,3,6,5,2],[3,7,6,8,4,9,5,2,1],[9,2,4,1,5,6,8,7,3],[8,5,1,2,3,7,9,6,4]]},{"id":"diagonal_10","level":10,"diff":"大师","clues":24,"puzzle":[[9,4,0,0,1,0,0,0,0],[8,2,0,0,0,9,0,0,0],[0,1,0,0,0,0,0,0,6],[1,5,0,0,0,0,6,0,0],[0,0,0,9,0,7,0,0,0],[0,0,0,6,0,0,8,9,0],[0,0,0,0,0,0,7,0,0],[0,7,5,0,0,0,0,0,9],[2,0,0,4,0,6,1,0,0]],"solution":[[9,4,6,5,1,2,3,7,8],[8,2,7,3,6,9,4,5,1],[5,1,3,7,8,4,9,2,6],[1,5,9,8,2,3,6,4,7],[6,8,2,9,4,7,5,1,3],[7,3,4,6,5,1,8,9,2],[3,6,1,2,9,5,7,8,4],[4,7,5,1,3,8,2,6,9],[2,9,8,4,7,6,1,3,5]]}]},{"id":"windoku","name":"窗口数独","en":"Windoku","size":9,"rule":"在标准规则基础上，4 个阴影 3×3 内窗口内数字 1–9 也不重复。","puzzles":[{"id":"windoku_1","level":1,"diff":"入门","clues":42,"puzzle":[[5,3,0,0,0,0,0,1,0],[1,0,4,0,0,0,0,9,7],[9,0,8,0,2,4,3,5,0],[4,0,3,6,8,2,0,7,0],[6,1,7,9,4,5,0,3,8],[8,0,2,7,0,3,0,0,0],[7,8,9,0,6,0,0,0,0],[0,6,0,3,0,0,0,0,4],[3,4,0,0,0,0,9,6,0]],"solution":[[5,3,6,8,9,7,4,1,2],[1,2,4,5,3,6,8,9,7],[9,7,8,1,2,4,3,5,6],[4,9,3,6,8,2,1,7,5],[6,1,7,9,4,5,2,3,8],[8,5,2,7,1,3,6,4,9],[7,8,9,4,6,1,5,2,3],[2,6,1,3,5,9,7,8,4],[3,4,5,2,7,8,9,6,1]]},{"id":"windoku_2","level":2,"diff":"入门","clues":38,"puzzle":[[4,8,1,0,0,0,9,6,3],[0,2,0,0,0,0,0,0,0],[6,0,7,0,8,3,0,2,0],[0,0,0,0,3,1,0,0,0],[0,0,0,0,6,0,0,0,8],[1,0,0,9,0,7,6,0,5],[8,7,5,3,4,9,2,0,0],[3,1,2,0,7,5,0,0,9],[0,0,0,0,1,8,3,0,7]],"solution":[[4,8,1,7,5,2,9,6,3],[5,2,3,1,9,6,7,8,4],[6,9,7,4,8,3,5,2,1],[7,5,6,8,3,1,4,9,2],[2,3,9,5,6,4,1,7,8],[1,4,8,9,2,7,6,3,5],[8,7,5,3,4,9,2,1,6],[3,1,2,6,7,5,8,4,9],[9,6,4,2,1,8,3,5,7]]},{"id":"windoku_3","level":3,"diff":"简单","clues":35,"puzzle":[[1,7,8,0,2,5,4,0,0],[0,0,9,0,0,0,1,2,0],[4,0,0,7,1,0,0,8,5],[8,0,4,0,0,7,0,5,2],[0,0,0,0,3,0,0,1,0],[0,0,0,0,5,0,0,7,0],[0,0,7,5,4,0,0,0,0],[0,8,0,9,0,0,5,0,1],[0,4,0,0,8,3,7,0,6]],"solution":[[1,7,8,3,2,5,4,6,9],[3,5,9,8,6,4,1,2,7],[4,2,6,7,1,9,3,8,5],[8,3,4,1,9,7,6,5,2],[7,9,5,6,3,2,8,1,4],[6,1,2,4,5,8,9,7,3],[9,6,7,5,4,1,2,3,8],[2,8,3,9,7,6,5,4,1],[5,4,1,2,8,3,7,9,6]]},{"id":"windoku_4","level":4,"diff":"简单","clues":33,"puzzle":[[0,7,0,4,0,0,8,0,0],[8,1,0,0,6,0,0,0,0],[2,0,0,0,9,3,0,0,0],[0,0,0,6,3,0,0,0,0],[4,3,0,0,0,1,6,9,2],[1,0,0,0,2,0,3,8,5],[0,0,0,2,0,9,0,7,0],[7,0,0,3,8,6,2,0,9],[0,0,9,0,0,0,4,0,0]],"solution":[[9,7,6,4,1,2,8,5,3],[8,1,3,7,6,5,9,2,4],[2,4,5,8,9,3,1,6,7],[5,9,2,6,3,8,7,4,1],[4,3,8,5,7,1,6,9,2],[1,6,7,9,2,4,3,8,5],[3,8,1,2,4,9,5,7,6],[7,5,4,3,8,6,2,1,9],[6,2,9,1,5,7,4,3,8]]},{"id":"windoku_5","level":5,"diff":"中等","clues":31,"puzzle":[[9,0,0,0,0,4,7,5,3],[0,0,4,0,0,0,0,8,2],[0,0,0,0,6,7,1,0,9],[0,0,8,0,1,0,5,0,4],[2,0,7,0,0,0,8,0,0],[4,0,0,0,0,0,0,7,6],[1,0,0,0,0,0,0,6,0],[0,0,0,0,0,8,3,1,0],[6,0,3,4,0,0,2,0,0]],"solution":[[9,2,6,1,8,4,7,5,3],[7,1,4,9,5,3,6,8,2],[8,3,5,2,6,7,1,4,9],[3,6,8,7,1,9,5,2,4],[2,9,7,5,4,6,8,3,1],[4,5,1,8,3,2,9,7,6],[1,7,9,3,2,5,4,6,8],[5,4,2,6,9,8,3,1,7],[6,8,3,4,7,1,2,9,5]]},{"id":"windoku_6","level":6,"diff":"中等","clues":29,"puzzle":[[5,0,0,8,0,0,0,0,0],[0,8,7,4,0,6,0,0,0],[0,0,0,0,0,0,0,0,0],[0,9,1,0,0,4,2,0,0],[8,0,0,2,0,0,9,0,6],[7,0,2,0,0,0,3,0,5],[2,0,3,0,0,0,4,5,0],[0,0,0,9,0,2,0,6,0],[0,6,0,7,0,5,0,0,2]],"solution":[[5,1,4,8,9,3,6,2,7],[9,8,7,4,2,6,5,3,1],[3,2,6,5,7,1,8,9,4],[6,9,1,3,5,4,2,7,8],[8,3,5,2,1,7,9,4,6],[7,4,2,6,8,9,3,1,5],[2,7,3,1,6,8,4,5,9],[1,5,8,9,4,2,7,6,3],[4,6,9,7,3,5,1,8,2]]},{"id":"windoku_7","level":7,"diff":"困难","clues":27,"puzzle":[[6,3,0,0,0,0,0,8,0],[0,0,0,0,6,0,0,0,4],[1,0,4,0,0,0,2,0,0],[0,9,6,0,0,0,0,0,0],[2,0,0,6,4,0,3,0,0],[4,0,0,0,9,0,0,0,0],[5,7,0,0,1,0,0,0,0],[0,6,2,0,7,5,0,0,0],[8,4,0,0,3,0,6,0,0]],"solution":[[6,3,7,2,5,4,1,8,9],[9,2,8,1,6,3,5,7,4],[1,5,4,7,8,9,2,6,3],[7,9,6,3,2,1,8,4,5],[2,8,5,6,4,7,3,9,1],[4,1,3,5,9,8,7,2,6],[5,7,9,8,1,6,4,3,2],[3,6,2,4,7,5,9,1,8],[8,4,1,9,3,2,6,5,7]]},{"id":"windoku_8","level":8,"diff":"困难","clues":26,"puzzle":[[8,0,2,0,0,0,9,0,0],[0,0,9,6,0,0,0,0,2],[7,0,4,2,0,0,0,5,0],[0,0,0,8,0,0,0,0,5],[1,0,0,5,4,6,0,0,0],[0,0,6,0,0,0,4,0,8],[0,0,3,0,0,0,0,0,0],[0,0,5,0,0,8,2,0,0],[0,0,0,0,0,5,7,8,0]],"solution":[[8,6,2,7,5,1,9,4,3],[3,5,9,6,8,4,1,7,2],[7,1,4,2,9,3,8,5,6],[4,3,7,8,1,2,6,9,5],[1,9,8,5,4,6,3,2,7],[5,2,6,9,3,7,4,1,8],[2,8,3,1,7,9,5,6,4],[9,7,5,4,6,8,2,3,1],[6,4,1,3,2,5,7,8,9]]},{"id":"windoku_9","level":9,"diff":"大师","clues":24,"puzzle":[[0,0,0,4,9,0,0,0,0],[4,0,0,1,0,3,0,0,0],[0,5,0,0,0,0,0,0,0],[0,7,0,9,6,0,0,0,3],[5,0,6,0,0,0,1,0,4],[0,9,1,0,5,0,0,6,0],[3,0,0,0,4,9,0,0,6],[7,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,0,0,0]],"solution":[[1,2,7,4,9,5,6,3,8],[4,6,8,1,7,3,9,2,5],[9,5,3,2,8,6,4,7,1],[2,7,4,9,6,1,5,8,3],[5,3,6,8,2,7,1,9,4],[8,9,1,3,5,4,7,6,2],[3,8,5,7,4,9,2,1,6],[7,4,2,6,1,8,3,5,9],[6,1,9,5,3,2,8,4,7]]},{"id":"windoku_10","level":10,"diff":"大师","clues":23,"puzzle":[[0,0,0,2,4,3,0,0,8],[0,0,0,0,7,0,5,0,0],[0,0,0,0,8,0,0,0,0],[2,0,7,6,1,8,0,0,5],[5,0,8,0,0,0,0,0,0],[0,0,0,4,0,0,0,0,0],[0,5,0,0,0,0,0,7,0],[0,0,0,7,3,0,0,0,0],[0,6,0,0,2,4,0,0,0]],"solution":[[6,7,5,2,4,3,9,1,8],[3,8,1,9,7,6,5,2,4],[9,2,4,5,8,1,7,3,6],[2,3,7,6,1,8,4,9,5],[5,4,8,3,9,7,2,6,1],[1,9,6,4,5,2,3,8,7],[4,5,3,8,6,9,1,7,2],[8,1,2,7,3,5,6,4,9],[7,6,9,1,2,4,8,5,3]]}]},{"id":"jigsaw","name":"锯齿数独","en":"Jigsaw","size":9,"rule":"粗线围成的 9 个不规则连通区域内，数字 1–9 均不重复。","puzzles":[{"id":"jigsaw_1","level":1,"diff":"入门","clues":44,"puzzle":[[0,3,0,6,7,0,9,5,8],[0,5,8,0,2,0,0,3,0],[8,0,0,5,3,4,0,0,0],[7,1,0,0,4,5,3,0,2],[5,0,4,8,0,3,7,0,9],[0,8,0,1,9,2,0,0,4],[0,0,0,0,0,0,4,0,5],[9,0,0,2,0,6,0,4,3],[2,4,0,3,8,0,1,9,0]],"solution":[[4,3,2,6,7,1,9,5,8],[1,5,8,4,2,9,6,3,7],[8,9,7,5,3,4,2,6,1],[7,1,6,9,4,5,3,8,2],[5,2,4,8,6,3,7,1,9],[6,8,3,1,9,2,5,7,4],[3,6,9,7,1,8,4,2,5],[9,7,1,2,5,6,8,4,3],[2,4,5,3,8,7,1,9,6]],"regions":[[0,0,0,0,0,1,2,2,2],[0,0,1,1,1,1,2,2,2],[0,0,1,1,1,2,2,5,2],[3,3,1,4,4,4,5,5,5],[3,3,3,3,4,4,4,5,5],[3,6,6,7,7,4,5,5,5],[3,6,6,7,4,4,8,8,8],[3,6,6,7,7,7,7,7,8],[6,6,6,7,8,8,8,8,8]]},{"id":"jigsaw_2","level":2,"diff":"入门","clues":40,"puzzle":[[0,0,0,0,6,3,0,9,7],[9,0,1,0,8,5,3,6,4],[0,0,0,0,5,9,0,4,1],[0,6,0,0,3,0,0,0,5],[0,8,7,9,0,0,6,0,2],[0,9,2,0,0,8,1,0,3],[2,0,4,0,9,0,5,0,0],[0,0,0,0,4,0,0,2,0],[3,1,8,0,2,0,4,0,9]],"solution":[[8,4,5,1,6,3,2,9,7],[9,2,1,7,8,5,3,6,4],[6,7,3,2,5,9,8,4,1],[1,6,9,4,3,2,7,8,5],[5,8,7,9,1,4,6,3,2],[4,9,2,6,7,8,1,5,3],[2,3,4,8,9,7,5,1,6],[7,5,6,3,4,1,9,2,8],[3,1,8,5,2,6,4,7,9]],"regions":[[0,0,0,1,1,2,2,2,2],[0,0,0,1,1,1,1,2,2],[3,0,0,4,4,1,5,5,2],[3,0,4,4,4,1,5,2,2],[3,3,3,3,4,1,5,5,5],[3,6,6,4,4,4,5,8,8],[3,3,6,7,7,7,5,8,8],[6,6,6,7,7,7,5,8,8],[6,6,6,7,7,7,8,8,8]]},{"id":"jigsaw_3","level":3,"diff":"简单","clues":37,"puzzle":[[0,0,1,8,0,4,9,0,5],[7,1,8,0,5,6,0,0,2],[0,0,4,7,0,0,0,0,0],[9,4,7,5,0,1,3,8,0],[0,0,2,4,0,0,0,9,1],[3,0,0,0,0,8,0,0,7],[0,7,0,0,0,5,0,4,0],[8,0,0,2,0,0,0,6,4],[0,0,0,1,0,7,0,5,0]],"solution":[[2,3,1,8,6,4,9,7,5],[7,1,8,9,5,6,4,3,2],[5,6,4,7,3,2,8,1,9],[9,4,7,5,2,1,3,8,6],[6,8,2,4,7,3,5,9,1],[3,9,5,6,4,8,1,2,7],[1,7,6,3,9,5,2,4,8],[8,5,3,2,1,9,7,6,4],[4,2,9,1,8,7,6,5,3]],"regions":[[0,0,1,1,1,1,1,2,2],[0,0,0,0,1,2,2,2,2],[0,0,3,1,1,1,4,2,2],[3,0,3,3,4,4,4,2,5],[3,3,3,4,4,5,5,5,5],[3,4,4,4,7,8,8,5,5],[3,6,6,7,7,7,8,5,5],[6,6,6,7,7,8,8,8,8],[6,6,6,6,7,7,7,8,8]]},{"id":"jigsaw_4","level":4,"diff":"简单","clues":35,"puzzle":[[0,0,0,0,0,5,6,1,0],[2,0,6,0,7,1,0,9,0],[0,2,0,0,0,0,0,7,8],[7,4,0,2,0,0,8,0,0],[3,0,0,1,8,4,0,0,0],[6,0,0,0,3,2,7,0,9],[9,6,8,0,1,0,0,0,0],[0,7,4,3,2,0,0,0,0],[0,0,0,0,9,0,0,5,4]],"solution":[[8,3,9,7,4,5,6,1,2],[2,5,6,8,7,1,4,9,3],[4,2,3,9,5,6,1,7,8],[7,4,1,2,6,9,8,3,5],[3,9,7,1,8,4,5,2,6],[6,1,5,4,3,2,7,8,9],[9,6,8,5,1,3,2,4,7],[5,7,4,3,2,8,9,6,1],[1,8,2,6,9,7,3,5,4]],"regions":[[0,0,0,0,1,1,2,2,2],[3,0,0,1,1,1,2,2,2],[3,0,1,1,4,1,5,2,2],[3,0,0,1,4,4,5,5,2],[3,3,4,4,4,4,5,5,5],[3,3,3,7,4,4,8,8,5],[6,6,3,7,7,7,8,5,5],[6,6,6,6,6,7,8,8,8],[6,6,7,7,7,7,8,8,8]]},{"id":"jigsaw_5","level":5,"diff":"中等","clues":33,"puzzle":[[4,0,8,9,6,0,1,7,5],[9,0,0,4,3,1,0,0,0],[0,6,1,0,0,0,4,0,3],[0,9,7,3,2,4,0,0,1],[0,0,0,0,0,0,0,0,6],[0,0,6,0,0,0,0,0,0],[1,0,3,2,0,7,0,0,0],[0,0,0,1,0,0,0,0,0],[0,8,0,0,4,3,0,1,2]],"solution":[[4,3,8,9,6,2,1,7,5],[9,7,5,4,3,1,2,6,8],[2,6,1,5,7,8,4,9,3],[6,9,7,3,2,4,8,5,1],[8,2,4,7,1,5,9,3,6],[3,1,6,8,5,9,7,2,4],[1,5,3,2,8,7,6,4,9],[5,4,2,1,9,6,3,8,7],[7,8,9,6,4,3,5,1,2]],"regions":[[0,0,0,1,1,1,1,2,2],[0,3,0,1,1,2,2,2,2],[0,3,0,1,1,1,2,2,2],[0,3,0,4,4,4,5,5,5],[3,3,3,4,4,4,5,5,5],[3,6,4,4,7,4,5,5,8],[3,6,6,6,7,7,7,5,8],[3,6,7,7,7,8,8,8,8],[6,6,6,6,7,7,8,8,8]]},{"id":"jigsaw_6","level":6,"diff":"中等","clues":31,"puzzle":[[7,1,0,8,0,0,6,0,4],[2,0,9,0,0,3,0,1,0],[0,0,0,0,0,7,2,9,5],[0,0,2,5,9,4,0,0,0],[5,0,0,2,1,0,0,7,0],[0,0,0,0,0,5,0,0,9],[0,0,0,0,5,0,7,0,2],[0,2,0,0,0,0,3,0,0],[4,0,0,7,0,0,0,8,0]],"solution":[[7,1,5,8,2,9,6,3,4],[2,6,9,4,7,3,5,1,8],[8,4,3,1,6,7,2,9,5],[3,8,2,5,9,4,1,6,7],[5,9,4,2,1,6,8,7,3],[1,7,6,3,8,5,4,2,9],[9,3,8,6,5,1,7,4,2],[6,2,7,9,4,8,3,5,1],[4,5,1,7,3,2,9,8,6]],"regions":[[0,0,0,1,1,1,1,2,2],[0,0,0,1,1,1,1,2,2],[3,0,0,1,2,2,2,2,2],[3,0,3,4,4,4,4,4,4],[3,3,3,4,5,5,5,5,5],[3,3,3,4,4,8,8,5,5],[6,6,6,7,7,7,8,5,8],[6,6,7,7,7,7,8,5,8],[6,6,6,6,7,7,8,8,8]]},{"id":"jigsaw_7","level":7,"diff":"困难","clues":29,"puzzle":[[0,0,0,2,5,6,0,0,0],[2,0,0,8,0,0,0,0,0],[0,6,8,0,0,7,0,0,3],[8,9,5,0,2,0,3,0,0],[6,4,7,0,0,0,8,0,0],[0,2,0,5,6,0,4,9,0],[0,0,0,3,0,0,0,2,0],[0,0,0,4,1,0,0,0,0],[0,0,0,0,7,3,0,0,0]],"solution":[[7,3,9,2,5,6,1,4,8],[2,5,4,8,3,1,7,6,9],[1,6,8,9,4,7,2,5,3],[8,9,5,7,2,4,3,1,6],[6,4,7,1,9,5,8,3,2],[3,2,1,5,6,8,4,9,7],[4,7,6,3,8,9,5,2,1],[9,8,3,4,1,2,6,7,5],[5,1,2,6,7,3,9,8,4]],"regions":[[0,0,0,1,1,1,2,2,2],[0,0,0,1,4,1,2,2,2],[0,0,0,1,4,1,2,2,2],[3,3,3,3,4,1,1,5,5],[3,3,4,4,4,5,5,5,8],[3,3,3,4,4,4,5,5,8],[6,6,7,7,7,7,7,5,8],[6,6,6,7,7,7,8,5,8],[6,6,6,6,7,8,8,8,8]]},{"id":"jigsaw_8","level":8,"diff":"困难","clues":28,"puzzle":[[4,0,0,8,0,5,0,2,7],[0,0,0,9,0,0,0,0,0],[0,0,0,0,4,0,5,9,0],[0,6,0,0,5,0,8,1,0],[0,0,0,0,0,7,0,0,2],[0,0,4,0,0,0,2,0,9],[9,1,0,3,0,6,0,0,0],[6,0,0,5,9,0,0,0,0],[0,2,0,1,0,0,6,0,0]],"solution":[[4,9,1,8,6,5,3,2,7],[5,3,2,9,7,1,4,8,6],[8,7,6,2,4,3,5,9,1],[2,6,7,4,5,9,8,1,3],[3,4,8,6,1,7,9,5,2],[1,5,4,7,3,8,2,6,9],[9,1,5,3,2,6,7,4,8],[6,8,3,5,9,2,1,7,4],[7,2,9,1,8,4,6,3,5]],"regions":[[0,0,0,1,1,1,2,2,2],[0,0,3,1,1,1,2,2,2],[0,0,3,1,1,1,2,2,5],[0,0,3,4,4,4,5,2,5],[3,3,3,4,4,5,5,5,5],[3,3,6,4,4,4,4,5,8],[3,6,6,6,7,7,7,5,8],[6,6,7,7,7,8,8,8,8],[6,6,6,7,7,7,8,8,8]]},{"id":"jigsaw_9","level":9,"diff":"大师","clues":26,"puzzle":[[0,2,3,0,5,0,0,0,0],[0,7,6,8,0,0,5,9,0],[0,0,1,0,0,0,0,0,9],[8,0,0,0,0,0,3,0,6],[0,0,0,3,0,0,0,7,0],[0,0,0,0,0,0,0,0,3],[0,9,8,5,0,0,0,0,0],[0,6,0,0,0,2,0,0,7],[0,0,0,2,8,0,9,6,0]],"solution":[[9,2,3,1,5,7,6,8,4],[2,7,6,8,3,4,5,9,1],[5,3,1,4,6,8,7,2,9],[8,1,4,7,2,9,3,5,6],[4,5,9,3,1,6,2,7,8],[7,8,2,6,9,5,4,1,3],[6,9,8,5,7,3,1,4,2],[1,6,5,9,4,2,8,3,7],[3,4,7,2,8,1,9,6,5]],"regions":[[0,1,1,1,1,1,2,2,2],[0,0,0,0,0,1,2,2,2],[0,3,0,4,1,1,2,2,5],[3,3,0,4,4,1,2,5,5],[3,3,3,4,4,7,5,5,5],[3,6,3,4,7,7,5,5,5],[3,6,4,4,7,7,7,7,8],[6,6,6,4,8,7,7,8,8],[6,6,6,6,8,8,8,8,8]]},{"id":"jigsaw_10","level":10,"diff":"大师","clues":25,"puzzle":[[0,0,2,9,7,0,0,8,3],[0,7,0,0,0,5,0,2,0],[5,0,0,0,0,0,0,7,0],[0,0,0,5,0,0,9,0,0],[0,0,7,0,0,0,4,6,0],[0,2,9,4,6,0,3,0,0],[0,0,5,0,0,0,0,0,0],[0,0,0,0,5,0,0,0,0],[0,9,0,0,0,0,2,0,5]],"solution":[[6,4,2,9,7,1,5,8,3],[9,7,1,3,8,5,6,2,4],[5,6,8,2,4,3,1,7,9],[8,3,4,5,2,6,9,1,7],[3,5,7,8,1,9,4,6,2],[1,2,9,4,6,7,3,5,8],[2,8,5,6,9,4,7,3,1],[4,1,3,7,5,2,8,9,6],[7,9,6,1,3,8,2,4,5]],"regions":[[0,0,0,4,1,1,2,2,2],[0,0,0,4,1,1,2,2,2],[0,3,3,4,1,1,2,2,2],[0,3,3,4,1,1,5,5,5],[0,3,3,4,4,1,5,5,5],[3,3,3,7,4,4,8,5,5],[6,6,6,7,7,4,8,5,8],[6,7,7,7,7,7,8,8,8],[6,6,6,6,6,7,8,8,8]]}]},{"id":"killer","name":"杀手数独","en":"Killer","size":9,"rule":"虚线笼内数字之和等于左上角提示数，且笼内数字不可重复。","puzzles":[{"id":"killer_1","level":1,"diff":"入门","clues":24,"puzzle":[[0,5,0,0,0,0,0,0,7],[0,0,0,0,0,0,0,0,0],[0,0,0,0,9,0,0,0,0],[0,6,0,8,2,1,0,0,0],[0,0,0,0,0,6,0,1,8],[0,1,8,0,0,9,7,0,0],[0,0,6,1,5,0,0,0,0],[0,0,1,9,8,0,3,7,0],[0,0,0,0,0,7,0,0,1]],"solution":[[6,5,2,4,1,8,9,3,7],[9,3,7,2,6,5,1,8,4],[1,8,4,7,9,3,6,5,2],[7,6,5,8,2,1,4,9,3],[4,9,3,5,7,6,2,1,8],[2,1,8,3,4,9,7,6,5],[3,7,6,1,5,2,8,4,9],[5,2,1,9,8,4,3,7,6],[8,4,9,6,3,7,5,2,1]],"cages":[{"cells":[[0,0],[0,1],[1,0]],"sum":20},{"cells":[[0,2],[0,3],[0,4]],"sum":7},{"cells":[[0,5],[1,5],[2,5]],"sum":16},{"cells":[[0,6],[0,7]],"sum":12},{"cells":[[0,8],[1,8],[1,7]],"sum":19},{"cells":[[1,1],[2,1],[2,0]],"sum":12},{"cells":[[1,2],[2,2],[1,3]],"sum":13},{"cells":[[1,4],[2,4],[2,3],[3,4]],"sum":24},{"cells":[[1,6],[2,6],[2,7]],"sum":12},{"cells":[[2,8],[3,8],[3,7]],"sum":14},{"cells":[[3,0],[4,0],[4,1]],"sum":20},{"cells":[[3,1],[3,2],[4,2]],"sum":14},{"cells":[[3,3],[4,3],[4,4],[5,3]],"sum":23},{"cells":[[3,5],[4,5]],"sum":7},{"cells":[[3,6],[4,6]],"sum":6},{"cells":[[4,7],[4,8],[5,8]],"sum":14},{"cells":[[5,0],[6,0]],"sum":5},{"cells":[[5,1],[5,2]],"sum":9},{"cells":[[5,4],[5,5],[6,5]],"sum":15},{"cells":[[5,6],[5,7],[6,6]],"sum":21},{"cells":[[6,1],[6,2],[7,1],[8,1]],"sum":19},{"cells":[[6,3],[6,4]],"sum":6},{"cells":[[6,7],[6,8]],"sum":13},{"cells":[[7,0],[8,0]],"sum":13},{"cells":[[7,2],[8,2]],"sum":10},{"cells":[[7,3],[7,4],[7,5],[8,5]],"sum":28},{"cells":[[7,6],[8,6]],"sum":8},{"cells":[[7,7],[8,7],[7,8]],"sum":15},{"cells":[[8,3],[8,4]],"sum":9},{"cells":[[8,8]],"sum":1}]},{"id":"killer_2","level":2,"diff":"入门","clues":20,"puzzle":[[0,0,1,0,0,0,0,0,9],[0,0,0,0,0,0,2,0,1],[0,0,0,0,0,0,0,0,5],[0,7,0,0,0,0,1,2,0],[0,0,6,5,0,0,0,0,0],[9,0,4,0,2,6,0,0,0],[0,0,7,0,0,0,0,0,2],[0,0,0,0,5,0,0,0,0],[0,5,0,0,0,7,6,0,0]],"solution":[[2,3,1,7,4,5,8,6,9],[7,4,5,8,6,9,2,3,1],[8,6,9,2,3,1,7,4,5],[5,7,3,9,8,4,1,2,6],[1,2,6,5,7,3,9,8,4],[9,8,4,1,2,6,5,7,3],[4,9,7,6,1,8,3,5,2],[6,1,8,3,5,2,4,9,7],[3,5,2,4,9,7,6,1,8]],"cages":[{"cells":[[0,0],[0,1]],"sum":5},{"cells":[[0,2],[0,3],[1,3],[1,2]],"sum":21},{"cells":[[0,4],[1,4]],"sum":10},{"cells":[[0,5],[0,6],[0,7]],"sum":19},{"cells":[[0,8],[1,8],[1,7]],"sum":13},{"cells":[[1,0],[1,1],[2,0]],"sum":19},{"cells":[[1,5],[2,5],[2,4],[2,6]],"sum":20},{"cells":[[1,6]],"sum":2},{"cells":[[2,1],[3,1],[4,1]],"sum":15},{"cells":[[2,2],[2,3]],"sum":11},{"cells":[[2,7],[2,8],[3,7]],"sum":11},{"cells":[[3,0],[4,0],[5,0]],"sum":15},{"cells":[[3,2],[3,3],[4,3]],"sum":17},{"cells":[[3,4],[4,4],[3,5],[5,4]],"sum":21},{"cells":[[3,6],[4,6],[5,6]],"sum":15},{"cells":[[3,8],[4,8]],"sum":10},{"cells":[[4,2],[5,2],[5,1]],"sum":18},{"cells":[[4,5],[5,5]],"sum":9},{"cells":[[4,7],[5,7],[5,8]],"sum":18},{"cells":[[5,3],[6,3],[7,3],[8,3]],"sum":14},{"cells":[[6,0],[7,0],[7,1]],"sum":11},{"cells":[[6,1],[6,2],[7,2]],"sum":24},{"cells":[[6,4],[6,5]],"sum":9},{"cells":[[6,6],[6,7]],"sum":8},{"cells":[[6,8],[7,8]],"sum":9},{"cells":[[7,4],[7,5]],"sum":7},{"cells":[[7,6],[8,6]],"sum":10},{"cells":[[7,7],[8,7],[8,8]],"sum":18},{"cells":[[8,0],[8,1],[8,2]],"sum":10},{"cells":[[8,4],[8,5]],"sum":16}]},{"id":"killer_3","level":3,"diff":"简单","clues":16,"puzzle":[[0,0,0,2,0,0,6,9,0],[0,2,5,0,6,9,0,0,0],[0,0,0,0,0,0,0,0,0],[2,0,0,0,0,0,0,0,0],[0,0,3,0,0,0,9,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,9,0,0,3,0,8],[0,0,0,0,0,0,0,0,2],[0,0,0,0,0,5,0,0,9]],"solution":[[3,4,8,2,5,7,6,9,1],[7,2,5,1,6,9,4,8,3],[6,9,1,8,3,4,7,2,5],[2,5,7,6,9,1,8,3,4],[4,8,3,5,7,2,9,1,6],[9,1,6,3,4,8,2,5,7],[5,7,2,9,1,6,3,4,8],[1,6,9,4,8,3,5,7,2],[8,3,4,7,2,5,1,6,9]],"cages":[{"cells":[[0,0],[0,1],[0,2],[1,2]],"sum":20},{"cells":[[0,3],[0,4],[1,3],[1,4]],"sum":14},{"cells":[[0,5],[1,5],[1,6]],"sum":20},{"cells":[[0,6],[0,7],[1,7],[2,7]],"sum":25},{"cells":[[0,8],[1,8],[2,8]],"sum":9},{"cells":[[1,0],[2,0]],"sum":13},{"cells":[[1,1],[2,1],[2,2]],"sum":12},{"cells":[[2,3],[2,4],[3,4]],"sum":20},{"cells":[[2,5],[2,6],[3,6]],"sum":19},{"cells":[[3,0],[3,1],[4,0]],"sum":11},{"cells":[[3,2],[4,2],[3,3]],"sum":16},{"cells":[[3,5],[4,5]],"sum":3},{"cells":[[3,7],[4,7],[3,8]],"sum":8},{"cells":[[4,1],[5,1],[5,2]],"sum":15},{"cells":[[4,3],[5,3]],"sum":8},{"cells":[[4,4],[5,4],[6,4]],"sum":12},{"cells":[[4,6],[5,6]],"sum":11},{"cells":[[4,8],[5,8]],"sum":13},{"cells":[[5,0],[6,0]],"sum":14},{"cells":[[5,5],[6,5],[7,5]],"sum":17},{"cells":[[5,7],[6,7],[6,6],[7,7]],"sum":19},{"cells":[[6,1],[6,2],[6,3],[7,1]],"sum":24},{"cells":[[6,8],[7,8],[8,8]],"sum":19},{"cells":[[7,0],[8,0]],"sum":9},{"cells":[[7,2],[8,2],[8,1]],"sum":16},{"cells":[[7,3],[7,4]],"sum":12},{"cells":[[7,6],[8,6],[8,7]],"sum":12},{"cells":[[8,3],[8,4],[8,5]],"sum":14}]},{"id":"killer_4","level":4,"diff":"简单","clues":12,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,7,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,5,0,0,2,0,0,0,6],[0,1,0,0,9,7,0,0,2],[0,3,0,0,0,0,0,0,0],[0,6,0,0,0,0,0,0,8],[0,0,8,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[6,8,1,4,5,9,2,7,3],[9,4,5,7,3,2,6,8,1],[2,7,3,8,1,6,9,4,5],[7,5,9,3,2,8,4,1,6],[4,1,6,5,9,7,8,3,2],[8,3,2,1,6,4,7,5,9],[5,6,4,9,7,3,1,2,8],[1,2,8,6,4,5,3,9,7],[3,9,7,2,8,1,5,6,4]],"cages":[{"cells":[[0,0],[0,1],[1,0],[1,1]],"sum":27},{"cells":[[0,2],[1,2],[1,3],[2,3]],"sum":21},{"cells":[[0,3],[0,4]],"sum":9},{"cells":[[0,5],[1,5]],"sum":11},{"cells":[[0,6],[1,6]],"sum":8},{"cells":[[0,7],[0,8],[1,7],[2,7]],"sum":22},{"cells":[[1,4],[2,4],[3,4]],"sum":6},{"cells":[[1,8],[2,8]],"sum":6},{"cells":[[2,0],[2,1],[2,2]],"sum":12},{"cells":[[2,5],[2,6]],"sum":15},{"cells":[[3,0],[4,0]],"sum":11},{"cells":[[3,1],[4,1],[4,2],[5,1]],"sum":15},{"cells":[[3,2],[3,3],[4,3],[5,3]],"sum":18},{"cells":[[3,5],[4,5],[5,5]],"sum":19},{"cells":[[3,6],[3,7],[4,6]],"sum":13},{"cells":[[3,8],[4,8],[4,7]],"sum":11},{"cells":[[4,4],[5,4],[6,4]],"sum":22},{"cells":[[5,0],[6,0]],"sum":13},{"cells":[[5,2],[6,2],[7,2]],"sum":14},{"cells":[[5,6],[6,6],[6,7]],"sum":10},{"cells":[[5,7],[5,8]],"sum":14},{"cells":[[6,1],[7,1],[8,1],[8,2]],"sum":24},{"cells":[[6,3],[7,3]],"sum":15},{"cells":[[6,5],[7,5],[8,5]],"sum":9},{"cells":[[6,8],[7,8]],"sum":15},{"cells":[[7,0],[8,0]],"sum":4},{"cells":[[7,4],[8,4],[8,3]],"sum":14},{"cells":[[7,6],[8,6]],"sum":8},{"cells":[[7,7],[8,7],[8,8]],"sum":19}]},{"id":"killer_5","level":5,"diff":"中等","clues":8,"puzzle":[[0,0,4,8,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,0,0,0],[0,4,0,0,0,0,3,0,0],[0,9,0,0,0,0,0,0,0],[0,0,0,0,0,5,0,0,0],[0,0,0,0,0,0,4,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[6,7,4,8,5,1,9,2,3],[3,2,9,6,7,4,5,8,1],[5,1,8,9,3,2,6,4,7],[1,8,5,3,2,9,7,6,4],[7,4,6,5,1,8,3,9,2],[2,9,3,7,4,6,1,5,8],[4,6,7,1,8,5,2,3,9],[8,5,1,2,9,3,4,7,6],[9,3,2,4,6,7,8,1,5]],"cages":[{"cells":[[0,0],[1,0],[1,1]],"sum":11},{"cells":[[0,1],[0,2]],"sum":11},{"cells":[[0,3],[0,4]],"sum":13},{"cells":[[0,5],[0,6],[1,6]],"sum":15},{"cells":[[0,7],[1,7],[0,8],[1,8]],"sum":14},{"cells":[[1,2],[1,3],[1,4]],"sum":22},{"cells":[[1,5],[2,5]],"sum":6},{"cells":[[2,0],[2,1]],"sum":6},{"cells":[[2,2],[3,2]],"sum":13},{"cells":[[2,3],[3,3],[3,4]],"sum":14},{"cells":[[2,4]],"sum":3},{"cells":[[2,6],[3,6]],"sum":13},{"cells":[[2,7],[2,8]],"sum":11},{"cells":[[3,0],[3,1]],"sum":9},{"cells":[[3,5],[4,5],[4,6]],"sum":20},{"cells":[[3,7],[4,7],[5,7],[5,8]],"sum":28},{"cells":[[3,8],[4,8]],"sum":6},{"cells":[[4,0],[4,1],[4,2]],"sum":17},{"cells":[[4,3],[5,3]],"sum":12},{"cells":[[4,4],[5,4]],"sum":5},{"cells":[[5,0],[5,1],[6,0]],"sum":15},{"cells":[[5,2],[6,2]],"sum":10},{"cells":[[5,5],[5,6],[6,5],[6,6]],"sum":14},{"cells":[[6,1],[7,1],[7,2]],"sum":12},{"cells":[[6,3],[7,3]],"sum":3},{"cells":[[6,4],[7,4],[8,4],[8,5]],"sum":30},{"cells":[[6,7],[6,8],[7,7],[7,8]],"sum":25},{"cells":[[7,0],[8,0],[8,1]],"sum":20},{"cells":[[7,5],[7,6]],"sum":7},{"cells":[[8,2],[8,3]],"sum":6},{"cells":[[8,6],[8,7],[8,8]],"sum":14}]},{"id":"killer_6","level":6,"diff":"中等","clues":6,"puzzle":[[0,0,0,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,6,0,0,0,0],[0,0,0,0,0,0,9,0,0],[0,0,0,0,0,7,0,0,0],[0,0,0,0,0,5,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,9]],"solution":[[4,6,1,5,7,9,2,8,3],[3,2,8,6,4,1,5,9,7],[7,5,9,2,3,8,6,1,4],[2,9,7,8,6,3,1,4,5],[6,8,3,1,5,4,9,7,2],[5,1,4,9,2,7,8,3,6],[1,3,6,4,9,5,7,2,8],[9,4,5,7,8,2,3,6,1],[8,7,2,3,1,6,4,5,9]],"cages":[{"cells":[[0,0],[1,0],[0,1],[0,2]],"sum":14},{"cells":[[0,3],[0,4]],"sum":12},{"cells":[[0,5],[1,5],[1,6]],"sum":15},{"cells":[[0,6],[0,7]],"sum":10},{"cells":[[0,8],[1,8]],"sum":10},{"cells":[[1,1],[2,1]],"sum":7},{"cells":[[1,2],[1,3]],"sum":14},{"cells":[[1,4],[2,4],[2,5]],"sum":15},{"cells":[[1,7],[2,7],[2,8]],"sum":14},{"cells":[[2,0],[3,0],[4,0]],"sum":15},{"cells":[[2,2],[3,2]],"sum":16},{"cells":[[2,3],[3,3],[3,4]],"sum":16},{"cells":[[2,6],[3,6],[4,6],[4,7]],"sum":23},{"cells":[[3,1],[4,1],[4,2]],"sum":20},{"cells":[[3,5],[4,5]],"sum":7},{"cells":[[3,7],[3,8]],"sum":9},{"cells":[[4,3],[5,3],[4,4],[5,4]],"sum":17},{"cells":[[4,8],[5,8]],"sum":8},{"cells":[[5,0],[6,0],[7,0]],"sum":15},{"cells":[[5,1],[6,1],[6,2]],"sum":10},{"cells":[[5,2]],"sum":4},{"cells":[[5,5],[5,6]],"sum":15},{"cells":[[5,7],[6,7],[6,8]],"sum":13},{"cells":[[6,3],[7,3]],"sum":11},{"cells":[[6,4],[6,5],[7,5]],"sum":16},{"cells":[[6,6],[7,6]],"sum":10},{"cells":[[7,1],[7,2]],"sum":9},{"cells":[[7,4],[8,4],[8,5]],"sum":15},{"cells":[[7,7],[8,7]],"sum":11},{"cells":[[7,8],[8,8]],"sum":10},{"cells":[[8,0],[8,1],[8,2]],"sum":17},{"cells":[[8,3]],"sum":3},{"cells":[[8,6]],"sum":4}]},{"id":"killer_7","level":7,"diff":"困难","clues":4,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,5,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,3,0,0,0,0,0],[5,0,0,0,0,0,0,0,3],[0,0,0,0,0,0,0,0,0]],"solution":[[7,1,2,9,3,4,5,8,6],[8,5,6,1,2,7,4,3,9],[3,4,9,5,6,8,7,2,1],[9,3,4,8,5,6,2,1,7],[6,8,5,7,1,2,3,9,4],[2,7,1,4,9,3,8,6,5],[1,2,7,3,4,9,6,5,8],[5,6,8,2,7,1,9,4,3],[4,9,3,6,8,5,1,7,2]],"cages":[{"cells":[[0,0],[1,0],[2,0]],"sum":18},{"cells":[[0,1],[1,1],[1,2],[2,1]],"sum":16},{"cells":[[0,2],[0,3],[1,3]],"sum":12},{"cells":[[0,4],[0,5],[1,4]],"sum":9},{"cells":[[0,6],[0,7],[0,8]],"sum":19},{"cells":[[1,5],[1,6]],"sum":11},{"cells":[[1,7],[1,8],[2,7],[2,6]],"sum":21},{"cells":[[2,2],[2,3]],"sum":14},{"cells":[[2,4],[3,4],[3,3],[4,4]],"sum":20},{"cells":[[2,5],[3,5],[3,6]],"sum":16},{"cells":[[2,8],[3,8],[4,8],[5,8]],"sum":17},{"cells":[[3,0],[4,0]],"sum":15},{"cells":[[3,1],[4,1],[5,1]],"sum":18},{"cells":[[3,2],[4,2]],"sum":9},{"cells":[[3,7],[4,7]],"sum":10},{"cells":[[4,3],[5,3],[5,2]],"sum":12},{"cells":[[4,5],[4,6]],"sum":5},{"cells":[[5,0],[6,0],[7,0],[8,0]],"sum":12},{"cells":[[5,4],[5,5]],"sum":12},{"cells":[[5,6],[6,6]],"sum":14},{"cells":[[5,7],[6,7]],"sum":11},{"cells":[[6,1],[7,1]],"sum":8},{"cells":[[6,2],[6,3],[7,2]],"sum":18},{"cells":[[6,4],[7,4],[6,5]],"sum":20},{"cells":[[6,8],[7,8],[7,7]],"sum":15},{"cells":[[7,3],[8,3],[8,4]],"sum":16},{"cells":[[7,5],[8,5]],"sum":6},{"cells":[[7,6],[8,6],[8,7]],"sum":17},{"cells":[[8,1],[8,2]],"sum":12},{"cells":[[8,8]],"sum":2}]},{"id":"killer_8","level":8,"diff":"困难","clues":2,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,3,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,9,0,0,0,0,0,0]],"solution":[[6,2,4,7,3,9,5,1,8],[5,1,8,4,2,6,9,3,7],[9,3,7,8,1,5,6,2,4],[7,9,1,2,5,8,4,6,3],[4,6,3,1,9,7,8,5,2],[8,5,2,3,6,4,7,9,1],[1,7,5,6,8,2,3,4,9],[2,8,6,9,4,3,1,7,5],[3,4,9,5,7,1,2,8,6]],"cages":[{"cells":[[0,0],[0,1],[0,2]],"sum":12},{"cells":[[0,3],[1,3],[2,3]],"sum":19},{"cells":[[0,4],[1,4],[1,5],[1,6]],"sum":20},{"cells":[[0,5],[0,6],[0,7]],"sum":15},{"cells":[[0,8],[1,8],[2,8],[3,8]],"sum":22},{"cells":[[1,0],[1,1]],"sum":6},{"cells":[[1,2],[2,2],[3,2]],"sum":16},{"cells":[[1,7],[2,7]],"sum":5},{"cells":[[2,0],[2,1]],"sum":12},{"cells":[[2,4],[3,4],[3,3]],"sum":8},{"cells":[[2,5],[2,6]],"sum":11},{"cells":[[3,0],[3,1],[4,1],[5,1]],"sum":27},{"cells":[[3,5],[3,6],[3,7],[4,5]],"sum":25},{"cells":[[4,0],[5,0],[6,0]],"sum":13},{"cells":[[4,2],[5,2]],"sum":5},{"cells":[[4,3],[4,4]],"sum":10},{"cells":[[4,6],[5,6],[6,6]],"sum":18},{"cells":[[4,7],[5,7]],"sum":14},{"cells":[[4,8],[5,8],[6,8],[6,7]],"sum":16},{"cells":[[5,3],[5,4]],"sum":9},{"cells":[[5,5],[6,5],[7,5]],"sum":9},{"cells":[[6,1],[6,2]],"sum":12},{"cells":[[6,3],[7,3],[7,4]],"sum":19},{"cells":[[6,4]],"sum":8},{"cells":[[7,0],[7,1],[7,2]],"sum":16},{"cells":[[7,6],[7,7],[7,8]],"sum":13},{"cells":[[8,0],[8,1],[8,2]],"sum":16},{"cells":[[8,3],[8,4],[8,5]],"sum":13},{"cells":[[8,6],[8,7],[8,8]],"sum":16}]},{"id":"killer_9","level":9,"diff":"大师","clues":0,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[9,8,7,6,3,4,5,1,2],[6,3,4,5,2,1,9,7,8],[5,2,1,9,8,7,6,4,3],[4,6,8,1,5,3,7,2,9],[7,9,2,4,6,8,1,3,5],[1,5,3,7,9,2,4,8,6],[2,7,5,8,4,9,3,6,1],[8,4,9,3,1,6,2,5,7],[3,1,6,2,7,5,8,9,4]],"cages":[{"cells":[[0,0],[1,0],[1,1],[2,1]],"sum":20},{"cells":[[0,1],[0,2]],"sum":15},{"cells":[[0,3],[1,3],[1,4]],"sum":13},{"cells":[[0,4],[0,5]],"sum":7},{"cells":[[0,6],[1,6],[2,6]],"sum":20},{"cells":[[0,7],[0,8]],"sum":3},{"cells":[[1,2],[2,2],[3,2]],"sum":13},{"cells":[[1,5],[2,5],[2,4],[3,5]],"sum":19},{"cells":[[1,7],[2,7],[3,7]],"sum":13},{"cells":[[1,8],[2,8]],"sum":11},{"cells":[[2,0],[3,0],[4,0]],"sum":16},{"cells":[[2,3],[3,3]],"sum":10},{"cells":[[3,1],[4,1],[4,2]],"sum":17},{"cells":[[3,4],[4,4],[4,5],[5,5]],"sum":21},{"cells":[[3,6],[4,6],[4,7],[5,7]],"sum":19},{"cells":[[3,8],[4,8],[5,8]],"sum":20},{"cells":[[4,3],[5,3],[6,3],[5,4]],"sum":28},{"cells":[[5,0],[6,0]],"sum":3},{"cells":[[5,1],[5,2],[6,1]],"sum":15},{"cells":[[5,6],[6,6],[6,7]],"sum":13},{"cells":[[6,2],[7,2]],"sum":14},{"cells":[[6,4],[6,5],[7,4]],"sum":14},{"cells":[[6,8],[7,8],[8,8]],"sum":12},{"cells":[[7,0],[7,1],[8,0]],"sum":15},{"cells":[[7,3],[8,3]],"sum":5},{"cells":[[7,5],[7,6],[8,6]],"sum":16},{"cells":[[7,7],[8,7]],"sum":14},{"cells":[[8,1],[8,2]],"sum":7},{"cells":[[8,4],[8,5]],"sum":12}]},{"id":"killer_10","level":10,"diff":"大师","clues":0,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[4,8,1,7,2,3,9,6,5],[7,2,3,6,9,5,1,8,4],[9,5,6,1,4,8,7,3,2],[1,4,8,3,7,2,6,5,9],[3,7,2,5,6,9,8,4,1],[6,9,5,8,1,4,3,2,7],[8,1,4,2,3,7,5,9,6],[5,6,9,4,8,1,2,7,3],[2,3,7,9,5,6,4,1,8]],"cages":[{"cells":[[0,0],[1,0],[0,1],[1,1]],"sum":21},{"cells":[[0,2],[0,3]],"sum":8},{"cells":[[0,4],[0,5],[0,6],[1,5]],"sum":19},{"cells":[[0,7],[1,7]],"sum":14},{"cells":[[0,8],[1,8]],"sum":9},{"cells":[[1,2],[2,2]],"sum":9},{"cells":[[1,3],[1,4]],"sum":15},{"cells":[[1,6],[2,6],[2,5],[3,5]],"sum":18},{"cells":[[2,0],[2,1]],"sum":14},{"cells":[[2,3],[2,4]],"sum":5},{"cells":[[2,7],[2,8],[3,8]],"sum":14},{"cells":[[3,0],[4,0]],"sum":4},{"cells":[[3,1],[4,1]],"sum":11},{"cells":[[3,2],[4,2],[4,3],[3,3]],"sum":18},{"cells":[[3,4],[4,4]],"sum":13},{"cells":[[3,6],[3,7],[4,7]],"sum":15},{"cells":[[4,5],[4,6],[5,6]],"sum":20},{"cells":[[4,8],[5,8],[6,8]],"sum":14},{"cells":[[5,0],[6,0]],"sum":14},{"cells":[[5,1],[5,2],[6,2],[6,3]],"sum":20},{"cells":[[5,3],[5,4],[6,4],[5,5]],"sum":16},{"cells":[[5,7],[6,7],[6,6],[7,7]],"sum":23},{"cells":[[6,1],[7,1],[8,1]],"sum":10},{"cells":[[6,5],[7,5]],"sum":8},{"cells":[[7,0],[8,0]],"sum":7},{"cells":[[7,2],[7,3]],"sum":13},{"cells":[[7,4],[8,4]],"sum":13},{"cells":[[7,6],[8,6]],"sum":6},{"cells":[[7,8],[8,8],[8,7]],"sum":12},{"cells":[[8,2],[8,3]],"sum":16},{"cells":[[8,5]],"sum":6}]}]},{"id":"thermo","name":"温度计数独","en":"Thermo","size":9,"rule":"从圆形球泡到末端，温度计路径上的数字必须严格递增。","puzzles":[{"id":"thermo_1","level":1,"diff":"入门","clues":34,"puzzle":[[0,0,4,3,0,0,5,0,0],[0,1,0,9,0,0,6,3,0],[0,3,0,0,2,5,8,0,0],[4,8,3,6,0,0,0,0,9],[2,5,0,0,0,0,7,0,0],[0,6,0,0,0,0,0,8,3],[0,0,0,2,8,9,0,4,0],[9,0,0,0,0,0,1,0,0],[0,4,6,7,5,0,9,0,8]],"solution":[[8,9,4,3,7,6,5,1,2],[5,1,2,9,4,8,6,3,7],[6,3,7,1,2,5,8,9,4],[4,8,3,6,1,7,2,5,9],[2,5,9,8,3,4,7,6,1],[7,6,1,5,9,2,4,8,3],[1,7,5,2,8,9,3,4,6],[9,2,8,4,6,3,1,7,5],[3,4,6,7,5,1,9,2,8]],"thermos":[[[5,5],[6,6],[5,6],[4,7]],[[3,2],[3,3],[2,2],[3,1]],[[1,2],[0,3],[1,4],[0,5],[1,5]],[[1,1],[2,1],[3,0],[4,1]],[[0,8],[1,7],[2,8],[1,8],[2,7]],[[8,0],[8,1],[8,2],[8,3]]]},{"id":"thermo_2","level":2,"diff":"入门","clues":30,"puzzle":[[0,8,0,0,0,7,0,0,0],[0,0,0,5,0,0,9,4,8],[5,0,0,0,4,8,1,0,0],[0,0,0,0,0,5,0,0,0],[4,9,0,3,0,0,6,0,0],[0,5,0,0,2,0,0,8,1],[8,3,0,0,0,6,0,5,0],[0,0,5,0,0,3,7,0,0],[0,0,0,0,5,4,8,0,3]],"solution":[[9,8,4,1,3,7,5,6,2],[1,7,3,5,6,2,9,4,8],[5,2,6,9,4,8,1,3,7],[3,1,8,6,7,5,4,2,9],[4,9,2,3,8,1,6,7,5],[6,5,7,4,2,9,3,8,1],[8,3,9,7,1,6,2,5,4],[2,4,5,8,9,3,7,1,6],[7,6,1,2,5,4,8,9,3]],"thermos":[[[6,4],[5,4],[4,3],[5,3],[6,3],[7,3]],[[5,8],[6,7],[7,8],[8,7]],[[2,1],[3,0],[4,0],[5,0]],[[0,2],[1,3],[1,4],[2,5],[1,6]],[[4,2],[3,3],[3,4],[2,3]],[[2,4],[3,5],[4,4],[5,5]]]},{"id":"thermo_3","level":3,"diff":"简单","clues":27,"puzzle":[[0,0,0,0,0,5,3,8,0],[6,0,0,3,0,2,0,9,0],[0,0,8,0,0,0,6,0,0],[4,0,2,0,0,0,9,0,0],[0,0,0,0,0,7,4,2,0],[0,0,0,4,0,0,8,0,0],[0,4,0,0,7,0,5,0,0],[0,9,6,0,3,4,0,0,0],[0,0,0,5,6,0,0,0,4]],"solution":[[7,1,9,6,4,5,3,8,2],[6,5,4,3,8,2,7,9,1],[3,2,8,7,9,1,6,4,5],[4,6,2,8,1,3,9,5,7],[8,3,1,9,5,7,4,2,6],[9,7,5,4,2,6,8,1,3],[2,4,3,1,7,8,5,6,9],[5,9,6,2,3,4,1,7,8],[1,8,7,5,6,9,2,3,4]],"thermos":[[[4,2],[3,2],[4,1],[5,2]],[[2,5],[3,5],[4,6],[3,7],[2,6]],[[0,1],[1,2],[1,1],[0,0]],[[8,7],[7,7],[7,8],[6,8]],[[2,1],[3,0],[4,0],[5,0]],[[7,6],[7,5],[8,4],[8,5]]]},{"id":"thermo_4","level":4,"diff":"简单","clues":25,"puzzle":[[0,0,8,7,0,0,0,0,0],[0,0,0,0,2,0,0,3,8],[4,0,2,0,3,0,0,0,0],[1,0,0,0,5,0,8,9,3],[0,0,0,0,0,1,0,5,0],[0,4,0,0,0,3,0,0,0],[0,0,4,0,0,0,0,1,0],[0,0,6,0,0,5,0,0,9],[3,8,0,0,0,0,0,4,0]],"solution":[[9,3,8,7,1,6,5,2,4],[6,7,1,5,2,4,9,3,8],[4,5,2,9,3,8,6,7,1],[1,6,7,4,5,2,8,9,3],[8,9,3,6,7,1,4,5,2],[2,4,5,8,9,3,1,6,7],[5,2,4,3,8,9,7,1,6],[7,1,6,2,4,5,3,8,9],[3,8,9,1,6,7,2,4,5]],"thermos":[[[5,1],[6,0],[7,0],[8,1]],[[1,4],[1,5],[0,5],[1,6]],[[1,2],[2,2],[1,3],[0,2]],[[6,3],[6,2],[5,2],[5,3],[5,4]],[[2,8],[3,8],[2,7],[3,6],[3,7]],[[4,8],[4,7],[5,7],[6,6],[7,7]],[[8,6],[7,6],[8,7],[7,8]]]},{"id":"thermo_5","level":5,"diff":"中等","clues":23,"puzzle":[[0,3,0,0,0,4,0,9,0],[0,0,0,9,2,0,0,0,0],[0,0,0,0,8,3,0,5,0],[0,0,0,0,0,0,0,3,9],[0,0,9,0,0,0,0,0,0],[0,0,0,3,9,8,0,4,0],[0,0,1,0,0,7,0,0,0],[0,0,4,8,1,0,0,6,3],[0,0,3,0,0,0,0,0,0]],"solution":[[7,3,8,5,6,4,1,9,2],[5,4,6,9,2,1,3,7,8],[9,1,2,7,8,3,4,5,6],[4,6,7,1,5,2,8,3,9],[3,8,9,4,7,6,2,1,5],[1,2,5,3,9,8,6,4,7],[8,9,1,6,3,7,5,2,4],[2,5,4,8,1,9,7,6,3],[6,7,3,2,4,5,9,8,1]],"thermos":[[[4,7],[4,6],[5,7],[4,8],[3,8]],[[8,8],[7,7],[8,7],[8,6]],[[3,3],[2,2],[1,1],[1,0],[0,0]],[[1,6],[2,6],[1,7],[1,8]],[[0,6],[0,5],[0,4],[1,3]],[[5,1],[5,2],[4,1],[4,2]],[[4,0],[3,0],[3,1],[3,2]]]},{"id":"thermo_6","level":6,"diff":"中等","clues":21,"puzzle":[[0,5,1,0,3,0,0,0,0],[2,0,0,0,0,1,0,0,0],[0,9,7,0,0,0,1,0,0],[0,0,0,0,0,2,0,4,1],[0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,8],[5,0,0,7,9,0,0,0,0],[6,0,0,0,0,0,9,3,0],[0,7,3,0,0,0,0,0,0]],"solution":[[4,5,1,9,3,7,8,6,2],[2,6,8,5,4,1,3,7,9],[3,9,7,2,8,6,1,5,4],[7,3,9,8,6,2,5,4,1],[8,2,6,4,1,5,7,9,3],[1,4,5,3,7,9,6,2,8],[5,1,4,7,9,3,2,8,6],[6,8,2,1,5,4,9,3,7],[9,7,3,6,2,8,4,1,5]],"thermos":[[[4,3],[5,2],[6,3],[6,4]],[[3,5],[3,6],[4,6],[4,7]],[[0,4],[1,3],[1,2],[0,3]],[[0,0],[0,1],[1,1],[2,2],[3,3],[3,2]],[[8,4],[7,4],[8,5],[7,6]],[[4,4],[4,5],[5,6],[5,5]],[[3,8],[2,8],[2,7],[1,8]]]},{"id":"thermo_7","level":7,"diff":"困难","clues":19,"puzzle":[[0,0,0,0,0,0,0,5,0],[0,0,0,5,0,0,0,0,0],[1,9,0,0,0,0,0,0,0],[8,0,0,0,0,5,0,0,0],[5,0,0,0,0,0,0,0,2],[0,7,0,8,0,4,0,0,1],[0,0,0,2,0,0,9,0,5],[0,0,4,1,5,0,0,0,0],[0,0,1,0,0,0,0,0,0]],"solution":[[7,6,3,4,8,2,1,5,9],[4,2,8,5,9,1,7,3,6],[1,9,5,7,3,6,2,4,8],[8,4,2,9,1,5,3,6,7],[5,1,9,3,6,7,4,8,2],[3,7,6,8,2,4,5,9,1],[6,3,7,2,4,8,9,1,5],[2,8,4,1,5,9,6,7,3],[9,5,1,6,7,3,8,2,4]],"thermos":[[[1,7],[2,7],[1,8],[2,8]],[[6,3],[6,4],[5,3],[4,2]],[[4,1],[3,2],[4,3],[5,2],[6,2],[7,1]],[[0,2],[1,3],[2,3],[3,3]],[[3,1],[4,0],[3,0],[2,1]],[[8,2],[7,2],[8,1],[8,0]],[[7,8],[8,8],[7,7],[8,6],[7,5]],[[2,0],[1,0],[0,1],[1,2]]]},{"id":"thermo_8","level":8,"diff":"困难","clues":17,"puzzle":[[0,0,7,0,0,4,0,0,0],[0,0,0,0,0,0,6,0,0],[0,0,6,0,0,0,0,7,0],[9,0,0,0,0,5,0,0,0],[0,0,2,0,0,6,3,1,9],[6,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,8],[0,6,4,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[5,2,7,8,6,4,9,3,1],[1,3,9,7,5,2,6,8,4],[4,8,6,9,1,3,5,7,2],[9,1,3,2,7,5,8,4,6],[7,5,2,4,8,6,3,1,9],[6,4,8,3,9,1,7,2,5],[3,9,1,5,2,7,4,6,8],[8,6,4,1,3,9,2,5,7],[2,7,5,6,4,8,1,9,3]],"thermos":[[[3,3],[4,3],[5,2],[6,1]],[[6,0],[5,0],[4,0],[3,0]],[[6,4],[7,4],[8,4],[8,3]],[[6,6],[7,7],[7,8],[6,8]],[[7,2],[8,2],[7,1],[7,0]],[[2,5],[2,6],[2,7],[3,6]],[[5,5],[4,5],[3,4],[4,4],[5,4]],[[2,8],[1,8],[1,7],[0,6]]]},{"id":"thermo_9","level":9,"diff":"大师","clues":15,"puzzle":[[0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,2,8],[0,0,0,0,0,0,0,0,9],[0,0,0,0,0,6,8,1,0],[0,0,1,0,0,0,7,0,0],[0,0,0,0,0,0,0,3,0],[0,1,0,0,0,0,0,0,0],[0,0,8,0,0,0,0,0,3],[0,3,0,0,0,0,2,0,0]],"solution":[[5,8,2,1,4,9,3,6,7],[1,9,4,3,6,7,5,2,8],[3,7,6,5,2,8,1,4,9],[9,4,3,7,5,6,8,1,2],[8,2,1,9,3,4,7,5,6],[7,6,5,8,1,2,9,3,4],[2,1,9,4,7,3,6,8,5],[6,5,8,2,9,1,4,7,3],[4,3,7,6,8,5,2,9,1]],"thermos":[[[1,2],[2,3],[1,4],[1,5],[0,5]],[[5,7],[5,8],[4,7],[4,8]],[[1,0],[2,0],[3,1],[2,2],[2,1]],[[2,6],[1,7],[0,6],[1,6]],[[6,1],[6,0],[7,1],[7,0]],[[4,2],[4,1],[3,2],[3,3],[4,3]],[[7,6],[6,6],[6,7],[5,6]],[[0,3],[0,2],[0,1],[1,1]]]},{"id":"thermo_10","level":10,"diff":"大师","clues":13,"puzzle":[[0,0,0,0,0,0,0,0,0],[8,0,0,0,0,4,6,9,0],[1,0,0,9,7,0,5,0,0],[0,0,0,4,0,0,8,0,0],[3,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,3,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,1,0]],"solution":[[7,9,6,2,8,5,4,3,1],[8,2,5,3,1,4,6,9,7],[1,3,4,9,7,6,5,2,8],[2,5,1,4,3,7,8,6,9],[3,4,7,6,9,8,1,5,2],[9,6,8,5,2,1,7,4,3],[6,8,2,1,5,3,9,7,4],[5,1,3,7,4,9,2,8,6],[4,7,9,8,6,2,3,1,5]],"thermos":[[[6,8],[7,8],[7,7],[6,6]],[[5,5],[5,4],[6,5],[7,4]],[[3,2],[3,3],[4,3],[4,2],[5,2]],[[2,1],[2,2],[1,2],[0,2]],[[8,7],[7,6],[8,6],[7,5]],[[4,1],[5,1],[6,1],[5,0]],[[8,0],[7,0],[8,1],[8,2]],[[2,7],[2,6],[1,6],[1,7]],[[2,0],[1,1],[1,0],[0,1]]]}]},{"id":"arrow","name":"箭头数独","en":"Arrow","size":9,"rule":"圆形格内的数字，等于与之相连箭头路径上所有数字之和。","puzzles":[{"id":"arrow_1","level":1,"diff":"入门","clues":36,"puzzle":[[0,5,0,1,6,0,0,2,0],[1,0,6,0,0,0,9,5,0],[7,0,4,3,0,5,0,0,1],[0,0,2,6,5,1,0,7,0],[6,0,0,0,0,7,0,0,9],[4,0,8,9,0,3,0,0,0],[0,9,0,5,0,0,0,4,8],[0,0,1,0,0,9,0,6,0],[0,0,0,0,1,0,7,9,2]],"solution":[[3,5,9,1,6,8,4,2,7],[1,8,6,7,4,2,9,5,3],[7,2,4,3,9,5,6,8,1],[9,3,2,6,5,1,8,7,4],[6,1,5,4,8,7,2,3,9],[4,7,8,9,2,3,5,1,6],[2,9,7,5,3,6,1,4,8],[8,4,1,2,7,9,3,6,5],[5,6,3,8,1,4,7,9,2]],"arrows":[{"head":[7,7],"shaft":[[6,7],[5,7],[6,6]]},{"head":[1,7],"shaft":[[0,7],[1,8]]},{"head":[7,0],"shaft":[[7,1],[8,2],[7,2]]},{"head":[3,3],"shaft":[[2,3],[3,2],[4,1]]},{"head":[5,6],"shaft":[[4,6],[4,7]]},{"head":[8,6],"shaft":[[8,5],[7,6]]}]},{"id":"arrow_2","level":2,"diff":"入门","clues":32,"puzzle":[[0,0,5,0,0,0,0,0,2],[8,0,2,5,4,0,1,0,0],[0,1,0,0,8,0,0,4,0],[0,0,0,6,3,7,0,0,0],[0,0,0,4,0,5,0,3,6],[0,7,0,8,0,0,0,0,4],[7,8,1,0,0,0,0,0,3],[2,0,0,0,5,0,0,7,1],[5,0,0,1,7,0,0,0,9]],"solution":[[4,3,5,7,6,1,9,8,2],[8,9,2,5,4,3,1,6,7],[6,1,7,2,8,9,3,4,5],[9,5,4,6,3,7,2,1,8],[1,2,8,4,9,5,7,3,6],[3,7,6,8,1,2,5,9,4],[7,8,1,9,2,4,6,5,3],[2,4,9,3,5,6,8,7,1],[5,6,3,1,7,8,4,2,9]],"arrows":[{"head":[4,5],"shaft":[[3,6],[2,6]]},{"head":[6,1],"shaft":[[5,1],[4,0]]},{"head":[5,2],"shaft":[[4,1],[3,2]]},{"head":[7,6],"shaft":[[8,7],[7,8],[6,7]]},{"head":[7,4],"shaft":[[6,5],[5,4]]},{"head":[3,3],"shaft":[[2,3],[1,4]]}]},{"id":"arrow_3","level":3,"diff":"简单","clues":29,"puzzle":[[0,3,0,8,0,1,0,0,5],[7,5,0,3,0,0,0,8,0],[0,4,0,5,0,0,0,0,0],[8,1,0,0,6,0,0,0,0],[0,0,0,0,0,8,0,0,0],[6,0,0,0,0,0,0,0,1],[0,8,1,6,0,0,0,0,3],[0,0,0,0,3,2,0,0,8],[0,0,2,1,8,4,5,7,0]],"solution":[[2,3,9,8,4,1,7,6,5],[7,5,6,3,2,9,1,8,4],[1,4,8,5,7,6,9,3,2],[8,1,4,7,6,5,3,2,9],[9,2,3,4,1,8,6,5,7],[6,7,5,2,9,3,8,4,1],[4,8,1,6,5,7,2,9,3],[5,6,7,9,3,2,4,1,8],[3,9,2,1,8,4,5,7,6]],"arrows":[{"head":[4,5],"shaft":[[5,5],[6,4]]},{"head":[1,5],"shaft":[[0,5],[1,6],[0,6]]},{"head":[2,3],"shaft":[[1,4],[1,3]]},{"head":[8,8],"shaft":[[7,7],[8,6]]},{"head":[1,2],"shaft":[[2,1],[2,0],[3,1]]},{"head":[6,1],"shaft":[[7,0],[8,0]]}]},{"id":"arrow_4","level":4,"diff":"简单","clues":27,"puzzle":[[8,4,0,0,6,0,0,0,7],[1,0,0,0,4,5,0,0,0],[0,0,0,0,0,0,0,8,0],[0,0,8,6,0,2,0,0,0],[0,3,0,0,9,0,0,0,8],[0,7,1,0,5,8,0,0,6],[0,0,6,0,0,0,0,0,0],[0,0,0,0,0,6,1,0,9],[0,0,0,0,8,0,6,2,3]],"solution":[[8,4,5,2,6,3,9,1,7],[1,9,7,8,4,5,3,6,2],[2,6,3,7,1,9,4,8,5],[4,5,8,6,3,2,7,9,1],[6,3,2,1,9,7,5,4,8],[9,7,1,4,5,8,2,3,6],[3,2,6,9,7,1,8,5,4],[5,8,4,3,2,6,1,7,9],[7,1,9,5,8,4,6,2,3]],"arrows":[{"head":[4,5],"shaft":[[4,6],[3,5]]},{"head":[8,3],"shaft":[[7,4],[7,3]]},{"head":[3,2],"shaft":[[2,3],[2,4]]},{"head":[1,1],"shaft":[[2,0],[3,1],[4,2]]},{"head":[0,6],"shaft":[[1,7],[1,6]]},{"head":[2,5],"shaft":[[3,4],[3,3]]},{"head":[0,8],"shaft":[[1,8],[2,8]]}]},{"id":"arrow_5","level":5,"diff":"中等","clues":25,"puzzle":[[1,0,0,3,0,9,0,0,2],[5,0,0,0,0,0,0,4,6],[0,0,0,0,1,4,0,0,0],[0,2,0,0,0,0,4,0,0],[0,0,0,0,4,0,0,2,5],[0,0,0,5,0,2,0,0,0],[0,0,0,0,3,5,0,0,9],[0,5,0,0,2,0,0,1,0],[2,0,0,0,0,1,0,5,0]],"solution":[[1,4,6,3,5,9,8,7,2],[5,9,3,2,8,7,1,4,6],[8,7,2,6,1,4,5,9,3],[9,2,5,8,7,6,4,3,1],[7,6,8,1,4,3,9,2,5],[4,3,1,5,9,2,7,6,8],[6,1,7,4,3,5,2,8,9],[3,5,4,9,2,8,6,1,7],[2,8,9,7,6,1,3,5,4]],"arrows":[{"head":[1,8],"shaft":[[2,8],[3,7]]},{"head":[0,7],"shaft":[[1,6],[1,7],[0,8]]},{"head":[0,6],"shaft":[[1,5],[2,4]]},{"head":[8,3],"shaft":[[8,4],[8,5]]},{"head":[5,8],"shaft":[[5,7],[6,6]]},{"head":[5,6],"shaft":[[6,5],[7,4]]},{"head":[2,7],"shaft":[[2,6],[3,6]]}]},{"id":"arrow_6","level":6,"diff":"中等","clues":23,"puzzle":[[0,4,0,8,3,1,0,0,0],[0,1,0,0,0,0,0,0,0],[9,0,5,6,7,0,0,0,0],[0,0,0,0,0,0,4,3,6],[4,0,0,0,0,5,0,0,0],[2,0,0,4,0,3,0,0,0],[7,0,0,0,0,0,0,0,0],[5,0,0,7,0,0,0,8,4],[0,0,0,0,0,9,0,0,0]],"solution":[[6,4,7,8,3,1,9,2,5],[8,1,3,9,5,2,6,4,7],[9,2,5,6,7,4,8,1,3],[1,5,8,2,9,7,4,3,6],[4,3,6,1,8,5,2,7,9],[2,7,9,4,6,3,1,5,8],[7,6,2,3,4,8,5,9,1],[5,9,1,7,2,6,3,8,4],[3,8,4,5,1,9,7,6,2]],"arrows":[{"head":[1,3],"shaft":[[2,3],[1,2]]},{"head":[5,2],"shaft":[[6,3],[5,3],[6,2]]},{"head":[7,1],"shaft":[[8,2],[8,3]]},{"head":[7,3],"shaft":[[8,4],[7,4],[6,4]]},{"head":[8,7],"shaft":[[7,8],[8,8]]},{"head":[4,2],"shaft":[[3,1],[3,0]]},{"head":[7,7],"shaft":[[7,6],[6,6]]}]},{"id":"arrow_7","level":7,"diff":"困难","clues":21,"puzzle":[[0,9,5,0,0,0,0,0,0],[0,0,0,0,9,0,0,0,3],[0,0,3,2,0,0,0,0,0],[0,2,0,0,0,0,0,0,0],[5,0,7,0,0,0,1,0,0],[0,0,0,0,0,8,0,0,7],[8,1,0,0,0,2,9,0,0],[0,3,0,0,0,0,0,5,0],[7,0,2,0,0,0,0,1,0]],"solution":[[6,9,5,4,8,3,2,7,1],[2,7,1,6,9,5,4,8,3],[4,8,3,2,7,1,6,9,5],[1,2,8,5,6,7,3,4,9],[5,6,7,3,4,9,1,2,8],[3,4,9,1,2,8,5,6,7],[8,1,4,7,5,2,9,3,6],[9,3,6,8,1,4,7,5,2],[7,5,2,9,3,6,8,1,4]],"arrows":[{"head":[6,0],"shaft":[[6,1],[7,1],[6,2]]},{"head":[5,5],"shaft":[[4,4],[5,4],[6,5]]},{"head":[4,0],"shaft":[[3,1],[2,2]]},{"head":[1,4],"shaft":[[0,5],[0,6],[1,6]]},{"head":[4,2],"shaft":[[5,1],[5,0]]},{"head":[7,6],"shaft":[[8,5],[7,4]]},{"head":[4,8],"shaft":[[4,7],[5,6],[4,6]]},{"head":[5,2],"shaft":[[4,3],[5,3],[6,4]]}]},{"id":"arrow_8","level":8,"diff":"困难","clues":19,"puzzle":[[2,6,0,0,0,0,0,8,5],[0,7,1,0,0,0,2,9,0],[0,0,0,0,0,0,0,0,0],[0,2,0,0,0,0,0,5,0],[0,0,0,0,0,0,0,7,0],[0,0,7,0,0,0,0,0,0],[0,0,5,0,0,0,7,0,0],[6,0,0,0,0,0,0,0,8],[0,0,3,0,0,5,0,0,9]],"solution":[[2,6,9,7,3,1,4,8,5],[3,7,1,8,5,4,2,9,6],[5,8,4,9,6,2,3,1,7],[9,2,6,3,1,7,8,5,4],[4,5,8,6,2,9,1,7,3],[1,3,7,5,4,8,9,6,2],[8,4,5,2,9,6,7,3,1],[6,9,2,1,7,3,5,4,8],[7,1,3,4,8,5,6,2,9]],"arrows":[{"head":[6,4],"shaft":[[7,5],[8,6]]},{"head":[2,8],"shaft":[[3,8],[4,8]]},{"head":[1,4],"shaft":[[2,5],[1,6],[0,5]]},{"head":[0,7],"shaft":[[0,6],[1,5]]},{"head":[8,8],"shaft":[[7,8],[6,8]]},{"head":[4,2],"shaft":[[4,3],[4,4]]},{"head":[7,0],"shaft":[[6,1],[7,2]]},{"head":[3,0],"shaft":[[2,1],[1,2]]}]},{"id":"arrow_9","level":9,"diff":"大师","clues":17,"puzzle":[[0,9,0,0,0,0,0,8,0],[0,0,0,0,0,9,0,1,0],[2,0,0,8,6,0,0,0,0],[0,0,0,0,0,0,0,0,0],[7,0,0,0,0,0,0,0,0],[0,2,0,0,0,0,0,0,0],[0,0,0,0,9,0,0,0,0],[9,7,0,0,1,2,8,0,0],[0,1,2,0,0,0,0,0,0]],"solution":[[5,9,7,2,4,1,3,8,6],[8,6,3,7,5,9,4,1,2],[2,4,1,8,6,3,9,7,5],[3,8,6,9,7,5,2,4,1],[7,5,9,1,2,4,6,3,8],[1,2,4,3,8,6,5,9,7],[6,3,8,5,9,7,1,2,4],[9,7,5,4,1,2,8,6,3],[4,1,2,6,3,8,7,5,9]],"arrows":[{"head":[2,8],"shaft":[[1,7],[1,6]]},{"head":[5,7],"shaft":[[4,8],[3,8]]},{"head":[3,2],"shaft":[[4,1],[5,0]]},{"head":[8,6],"shaft":[[7,5],[7,4],[7,3]]},{"head":[3,1],"shaft":[[3,0],[2,1],[2,2]]},{"head":[7,2],"shaft":[[8,1],[8,0]]},{"head":[5,6],"shaft":[[4,7],[3,6]]},{"head":[8,7],"shaft":[[7,8],[6,7]]}]},{"id":"arrow_10","level":10,"diff":"大师","clues":15,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,1,0,0,0,0,3,5],[0,0,0,0,0,0,0,0,0],[0,0,0,0,4,0,0,7,8],[0,0,0,0,0,0,0,0,0],[0,0,0,2,0,8,0,0,0],[0,0,0,0,0,0,0,1,6],[0,0,0,0,1,6,4,9,0],[0,0,0,0,0,0,0,8,0]],"solution":[[3,5,8,1,6,4,9,2,7],[6,4,1,9,2,7,8,3,5],[2,7,9,8,3,5,1,6,4],[5,1,3,6,4,9,2,7,8],[7,8,2,3,5,1,6,4,9],[4,9,6,2,7,8,3,5,1],[9,2,4,7,8,3,5,1,6],[8,3,7,5,1,6,4,9,2],[1,6,5,4,9,2,7,8,3]],"arrows":[{"head":[5,2],"shaft":[[4,2],[3,1],[3,2]]},{"head":[0,1],"shaft":[[1,1],[1,2]]},{"head":[7,7],"shaft":[[8,6],[8,5]]},{"head":[4,4],"shaft":[[4,3],[5,3]]},{"head":[3,8],"shaft":[[3,7],[2,6]]},{"head":[6,0],"shaft":[[5,0],[6,1],[7,1]]},{"head":[0,4],"shaft":[[0,3],[1,4],[2,4]]},{"head":[2,5],"shaft":[[3,4],[4,5]]},{"head":[8,2],"shaft":[[8,3],[7,4]]}]}]},{"id":"kropki","name":"黑白点数独","en":"Kropki","size":9,"rule":"白点两侧数字相差 1；黑点两侧数字呈 1:2 倍数关系。","puzzles":[{"id":"kropki_1","level":1,"diff":"入门","clues":34,"puzzle":[[0,0,0,0,7,8,5,0,0],[6,3,5,0,0,1,0,0,0],[8,2,7,0,5,0,9,4,1],[0,0,0,8,0,0,0,0,9],[0,6,3,0,0,7,0,8,0],[5,0,2,0,3,9,4,0,0],[2,0,1,0,8,0,0,0,0],[3,0,0,0,6,0,0,7,0],[4,0,0,0,1,2,0,0,0]],"solution":[[1,4,9,2,7,8,5,3,6],[6,3,5,4,9,1,7,2,8],[8,2,7,3,5,6,9,4,1],[7,1,4,8,2,5,3,6,9],[9,6,3,1,4,7,2,8,5],[5,8,2,6,3,9,4,1,7],[2,7,1,5,8,3,6,9,4],[3,5,8,9,6,4,1,7,2],[4,9,6,7,1,2,8,5,3]],"dots":[{"a":[0,3],"b":[1,3],"type":"black"},{"a":[3,4],"b":[4,4],"type":"black"},{"a":[4,1],"b":[4,2],"type":"black"},{"a":[5,3],"b":[5,4],"type":"black"},{"a":[3,2],"b":[3,3],"type":"black"},{"a":[1,7],"b":[2,7],"type":"black"},{"a":[8,4],"b":[8,5],"type":"black"},{"a":[2,1],"b":[3,1],"type":"black"},{"a":[1,0],"b":[1,1],"type":"black"},{"a":[7,5],"b":[8,5],"type":"black"},{"a":[4,6],"b":[5,6],"type":"black"},{"a":[5,2],"b":[6,2],"type":"black"},{"a":[0,7],"b":[0,8],"type":"black"},{"a":[6,5],"b":[6,6],"type":"black"},{"a":[6,8],"b":[7,8],"type":"black"},{"a":[3,6],"b":[3,7],"type":"black"},{"a":[6,0],"b":[7,0],"type":"white"},{"a":[4,2],"b":[5,2],"type":"white"},{"a":[2,5],"b":[3,5],"type":"white"},{"a":[1,1],"b":[2,1],"type":"white"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[7,0],"b":[8,0],"type":"white"},{"a":[1,3],"b":[2,3],"type":"white"},{"a":[0,4],"b":[0,5],"type":"white"},{"a":[3,2],"b":[4,2],"type":"white"},{"a":[3,6],"b":[4,6],"type":"white"},{"a":[5,3],"b":[6,3],"type":"white"},{"a":[1,2],"b":[1,3],"type":"white"},{"a":[4,4],"b":[5,4],"type":"white"},{"a":[2,4],"b":[2,5],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[2,0],"b":[3,0],"type":"white"}]},{"id":"kropki_2","level":2,"diff":"入门","clues":30,"puzzle":[[0,9,4,8,6,0,3,0,0],[0,8,0,0,5,1,0,4,2],[0,0,0,0,0,4,0,7,0],[0,0,3,0,0,0,6,8,0],[0,6,0,0,4,0,2,9,0],[7,0,0,0,0,8,5,0,0],[8,7,0,1,0,0,0,0,0],[0,0,5,7,0,0,1,0,0],[3,0,0,0,9,0,0,0,0]],"solution":[[2,9,4,8,6,7,3,1,5],[6,8,7,3,5,1,9,4,2],[5,3,1,9,2,4,8,7,6],[4,5,3,2,7,9,6,8,1],[1,6,8,5,4,3,2,9,7],[7,2,9,6,1,8,5,3,4],[8,7,2,1,3,6,4,5,9],[9,4,5,7,8,2,1,6,3],[3,1,6,4,9,5,7,2,8]],"dots":[{"a":[7,7],"b":[7,8],"type":"black"},{"a":[0,2],"b":[0,3],"type":"black"},{"a":[1,7],"b":[1,8],"type":"black"},{"a":[6,4],"b":[6,5],"type":"black"},{"a":[2,5],"b":[2,6],"type":"black"},{"a":[6,2],"b":[6,3],"type":"black"},{"a":[2,4],"b":[2,5],"type":"black"},{"a":[7,5],"b":[7,6],"type":"black"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[3,0],"b":[3,1],"type":"white"},{"a":[3,7],"b":[4,7],"type":"white"},{"a":[6,6],"b":[6,7],"type":"white"},{"a":[5,6],"b":[6,6],"type":"white"},{"a":[6,7],"b":[7,7],"type":"white"},{"a":[4,4],"b":[4,5],"type":"white"},{"a":[7,4],"b":[8,4],"type":"white"},{"a":[2,7],"b":[3,7],"type":"white"},{"a":[1,6],"b":[2,6],"type":"white"},{"a":[0,4],"b":[1,4],"type":"white"},{"a":[1,1],"b":[1,2],"type":"white"},{"a":[5,7],"b":[5,8],"type":"white"},{"a":[4,3],"b":[4,4],"type":"white"},{"a":[3,1],"b":[4,1],"type":"white"},{"a":[0,4],"b":[0,5],"type":"white"},{"a":[4,5],"b":[4,6],"type":"white"},{"a":[6,0],"b":[6,1],"type":"white"},{"a":[7,2],"b":[8,2],"type":"white"},{"a":[2,0],"b":[3,0],"type":"white"},{"a":[6,0],"b":[7,0],"type":"white"},{"a":[3,2],"b":[3,3],"type":"white"},{"a":[2,6],"b":[2,7],"type":"white"},{"a":[4,2],"b":[5,2],"type":"white"}]},{"id":"kropki_3","level":3,"diff":"简单","clues":26,"puzzle":[[0,0,8,0,0,0,0,0,0],[0,7,3,0,0,0,0,0,0],[0,0,9,0,0,3,0,0,0],[9,0,0,0,6,5,0,0,4],[0,6,5,0,0,0,9,0,0],[0,0,0,9,0,7,3,0,5],[0,0,2,4,9,1,0,0,0],[4,9,0,0,3,0,5,8,2],[0,0,0,0,0,0,0,0,0]],"solution":[[6,5,8,2,4,9,1,7,3],[1,7,3,6,5,8,2,4,9],[2,4,9,1,7,3,6,5,8],[9,1,7,3,6,5,8,2,4],[3,6,5,8,2,4,9,1,7],[8,2,4,9,1,7,3,6,5],[5,8,2,4,9,1,7,3,6],[4,9,1,7,3,6,5,8,2],[7,3,6,5,8,2,4,9,1]],"dots":[{"a":[6,2],"b":[7,2],"type":"black"},{"a":[4,0],"b":[4,1],"type":"black"},{"a":[3,3],"b":[3,4],"type":"black"},{"a":[1,6],"b":[1,7],"type":"black"},{"a":[8,5],"b":[8,6],"type":"black"},{"a":[5,2],"b":[6,2],"type":"black"},{"a":[2,8],"b":[3,8],"type":"black"},{"a":[7,8],"b":[8,8],"type":"black"},{"a":[7,4],"b":[7,5],"type":"black"},{"a":[1,2],"b":[1,3],"type":"black"},{"a":[6,7],"b":[6,8],"type":"black"},{"a":[1,0],"b":[2,0],"type":"black"},{"a":[0,6],"b":[1,6],"type":"black"},{"a":[6,2],"b":[6,3],"type":"black"},{"a":[4,4],"b":[5,4],"type":"black"},{"a":[5,6],"b":[5,7],"type":"black"},{"a":[7,7],"b":[8,7],"type":"white"},{"a":[4,3],"b":[5,3],"type":"white"},{"a":[5,7],"b":[5,8],"type":"white"},{"a":[3,5],"b":[4,5],"type":"white"},{"a":[1,3],"b":[1,4],"type":"white"},{"a":[4,2],"b":[5,2],"type":"white"},{"a":[7,6],"b":[8,6],"type":"white"},{"a":[0,5],"b":[1,5],"type":"white"},{"a":[6,0],"b":[7,0],"type":"white"},{"a":[1,8],"b":[2,8],"type":"white"},{"a":[2,4],"b":[3,4],"type":"white"},{"a":[3,4],"b":[3,5],"type":"white"},{"a":[6,1],"b":[7,1],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[2,6],"b":[2,7],"type":"white"},{"a":[0,4],"b":[1,4],"type":"white"}]},{"id":"kropki_4","level":4,"diff":"简单","clues":24,"puzzle":[[1,0,0,3,0,0,0,0,0],[0,0,0,0,0,0,2,1,0],[6,0,0,4,0,0,0,0,0],[0,0,0,0,0,1,0,3,8],[4,7,0,8,3,0,0,0,0],[0,8,0,0,0,0,0,4,0],[0,5,0,0,0,3,9,2,0],[0,0,3,1,0,0,0,0,0],[2,1,0,5,0,0,0,0,0]],"solution":[[1,4,2,3,5,7,8,6,9],[5,3,7,9,6,8,2,1,4],[6,9,8,4,1,2,7,5,3],[9,2,6,7,4,1,5,3,8],[4,7,1,8,3,5,6,9,2],[3,8,5,2,9,6,1,4,7],[7,5,4,6,8,3,9,2,1],[8,6,3,1,2,9,4,7,5],[2,1,9,5,7,4,3,8,6]],"dots":[{"a":[7,3],"b":[7,4],"type":"black"},{"a":[5,7],"b":[6,7],"type":"black"},{"a":[1,6],"b":[1,7],"type":"black"},{"a":[2,5],"b":[3,5],"type":"black"},{"a":[8,0],"b":[8,1],"type":"black"},{"a":[2,2],"b":[2,3],"type":"black"},{"a":[6,7],"b":[6,8],"type":"black"},{"a":[5,5],"b":[6,5],"type":"black"},{"a":[7,1],"b":[7,2],"type":"black"},{"a":[0,1],"b":[0,2],"type":"black"},{"a":[2,4],"b":[2,5],"type":"black"},{"a":[4,1],"b":[5,1],"type":"white"},{"a":[2,1],"b":[2,2],"type":"white"},{"a":[7,7],"b":[8,7],"type":"white"},{"a":[7,8],"b":[8,8],"type":"white"},{"a":[1,8],"b":[2,8],"type":"white"},{"a":[3,3],"b":[4,3],"type":"white"},{"a":[0,5],"b":[0,6],"type":"white"},{"a":[4,5],"b":[5,5],"type":"white"},{"a":[0,5],"b":[1,5],"type":"white"},{"a":[6,2],"b":[7,2],"type":"white"},{"a":[1,0],"b":[2,0],"type":"white"},{"a":[3,6],"b":[4,6],"type":"white"},{"a":[4,0],"b":[5,0],"type":"white"},{"a":[6,1],"b":[7,1],"type":"white"},{"a":[0,4],"b":[1,4],"type":"white"},{"a":[4,5],"b":[4,6],"type":"white"},{"a":[3,4],"b":[4,4],"type":"white"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[1,2],"b":[2,2],"type":"white"},{"a":[6,0],"b":[7,0],"type":"white"},{"a":[5,4],"b":[6,4],"type":"white"}]},{"id":"kropki_5","level":5,"diff":"中等","clues":22,"puzzle":[[6,0,5,0,0,0,4,7,0],[0,0,0,0,0,0,0,0,0],[0,8,0,0,0,0,0,0,0],[0,3,8,0,0,0,6,9,0],[0,0,0,0,0,3,1,0,0],[2,0,4,0,0,6,0,8,0],[0,5,0,0,0,0,0,0,0],[4,0,0,0,0,0,2,1,0],[0,0,1,0,0,7,0,3,0]],"solution":[[6,9,5,3,2,8,4,7,1],[1,4,7,6,5,9,8,2,3],[3,8,2,1,7,4,9,5,6],[5,3,8,2,4,1,6,9,7],[7,6,9,5,8,3,1,4,2],[2,1,4,7,9,6,3,8,5],[9,5,3,8,1,2,7,6,4],[4,7,6,9,3,5,2,1,8],[8,2,1,4,6,7,5,3,9]],"dots":[{"a":[4,7],"b":[4,8],"type":"black"},{"a":[6,4],"b":[6,5],"type":"black"},{"a":[6,8],"b":[7,8],"type":"black"},{"a":[0,5],"b":[0,6],"type":"black"},{"a":[7,0],"b":[8,0],"type":"black"},{"a":[3,1],"b":[4,1],"type":"black"},{"a":[3,3],"b":[3,4],"type":"black"},{"a":[5,5],"b":[5,6],"type":"black"},{"a":[7,6],"b":[7,7],"type":"black"},{"a":[2,2],"b":[2,3],"type":"black"},{"a":[3,4],"b":[4,4],"type":"black"},{"a":[6,2],"b":[7,2],"type":"black"},{"a":[1,8],"b":[2,8],"type":"black"},{"a":[4,5],"b":[5,5],"type":"black"},{"a":[2,3],"b":[3,3],"type":"black"},{"a":[0,6],"b":[1,6],"type":"black"},{"a":[7,1],"b":[7,2],"type":"white"},{"a":[1,5],"b":[1,6],"type":"white"},{"a":[7,8],"b":[8,8],"type":"white"},{"a":[5,3],"b":[6,3],"type":"white"},{"a":[1,7],"b":[1,8],"type":"white"},{"a":[6,3],"b":[7,3],"type":"white"},{"a":[2,7],"b":[2,8],"type":"white"},{"a":[1,6],"b":[2,6],"type":"white"},{"a":[4,0],"b":[4,1],"type":"white"},{"a":[6,6],"b":[6,7],"type":"white"},{"a":[0,3],"b":[0,4],"type":"white"},{"a":[0,5],"b":[1,5],"type":"white"},{"a":[4,4],"b":[5,4],"type":"white"},{"a":[5,2],"b":[6,2],"type":"white"},{"a":[8,4],"b":[8,5],"type":"white"},{"a":[2,8],"b":[3,8],"type":"white"}]},{"id":"kropki_6","level":6,"diff":"中等","clues":20,"puzzle":[[0,0,0,0,0,0,6,0,0],[3,0,0,1,0,0,0,0,4],[0,2,0,0,0,0,0,0,0],[0,0,0,3,0,0,0,1,0],[0,1,5,4,0,0,0,6,0],[2,0,0,0,1,0,0,7,0],[0,0,0,0,0,0,9,0,0],[1,0,0,0,0,7,0,5,0],[0,0,8,0,0,1,0,0,0]],"solution":[[5,9,1,7,2,4,6,8,3],[3,8,6,1,9,5,7,2,4],[4,2,7,6,8,3,1,9,5],[9,7,4,3,6,2,5,1,8],[8,1,5,4,7,9,3,6,2],[2,6,3,5,1,8,4,7,9],[7,3,2,8,5,6,9,4,1],[1,4,9,2,3,7,8,5,6],[6,5,8,9,4,1,2,3,7]],"dots":[{"a":[0,4],"b":[0,5],"type":"black"},{"a":[3,3],"b":[3,4],"type":"black"},{"a":[4,6],"b":[4,7],"type":"black"},{"a":[2,3],"b":[3,3],"type":"black"},{"a":[1,7],"b":[1,8],"type":"black"},{"a":[5,1],"b":[6,1],"type":"black"},{"a":[8,5],"b":[8,6],"type":"black"},{"a":[5,1],"b":[5,2],"type":"black"},{"a":[2,0],"b":[2,1],"type":"black"},{"a":[5,5],"b":[5,6],"type":"black"},{"a":[7,5],"b":[7,6],"type":"white"},{"a":[7,2],"b":[8,2],"type":"white"},{"a":[8,6],"b":[8,7],"type":"white"},{"a":[6,6],"b":[7,6],"type":"white"},{"a":[1,0],"b":[2,0],"type":"white"},{"a":[7,4],"b":[8,4],"type":"white"},{"a":[0,8],"b":[1,8],"type":"white"},{"a":[4,7],"b":[5,7],"type":"white"},{"a":[7,3],"b":[7,4],"type":"white"},{"a":[4,3],"b":[5,3],"type":"white"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[6,5],"b":[7,5],"type":"white"},{"a":[7,7],"b":[7,8],"type":"white"},{"a":[2,2],"b":[2,3],"type":"white"},{"a":[3,0],"b":[4,0],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[6,1],"b":[6,2],"type":"white"},{"a":[4,5],"b":[5,5],"type":"white"},{"a":[1,2],"b":[2,2],"type":"white"},{"a":[0,6],"b":[1,6],"type":"white"},{"a":[0,5],"b":[1,5],"type":"white"},{"a":[7,1],"b":[8,1],"type":"white"}]},{"id":"kropki_7","level":7,"diff":"困难","clues":18,"puzzle":[[4,0,0,0,0,0,0,0,0],[0,6,0,0,0,0,0,0,0],[0,0,0,1,0,7,0,0,0],[0,5,0,0,0,0,0,0,9],[8,0,0,0,0,0,0,0,0],[0,7,0,0,0,3,0,0,0],[0,1,0,0,0,0,0,0,0],[0,0,0,5,3,6,7,2,1],[0,0,0,0,0,2,9,0,0]],"solution":[[4,2,9,3,8,5,1,7,6],[1,6,7,4,2,9,3,5,8],[3,8,5,1,6,7,4,9,2],[6,5,1,2,7,4,8,3,9],[8,9,3,6,5,1,2,4,7],[2,7,4,8,9,3,6,1,5],[7,1,2,9,4,8,5,6,3],[9,4,8,5,3,6,7,2,1],[5,3,6,7,1,2,9,8,4]],"dots":[{"a":[3,2],"b":[3,3],"type":"black"},{"a":[7,1],"b":[7,2],"type":"black"},{"a":[1,3],"b":[1,4],"type":"black"},{"a":[6,1],"b":[6,2],"type":"black"},{"a":[7,4],"b":[7,5],"type":"black"},{"a":[5,2],"b":[5,3],"type":"black"},{"a":[8,1],"b":[8,2],"type":"black"},{"a":[7,7],"b":[7,8],"type":"black"},{"a":[5,2],"b":[6,2],"type":"black"},{"a":[2,0],"b":[3,0],"type":"black"},{"a":[0,0],"b":[0,1],"type":"black"},{"a":[2,6],"b":[3,6],"type":"black"},{"a":[8,4],"b":[8,5],"type":"black"},{"a":[3,5],"b":[3,6],"type":"black"},{"a":[4,6],"b":[4,7],"type":"black"},{"a":[4,5],"b":[4,6],"type":"black"},{"a":[7,1],"b":[8,1],"type":"white"},{"a":[7,5],"b":[7,6],"type":"white"},{"a":[0,7],"b":[0,8],"type":"white"},{"a":[2,4],"b":[3,4],"type":"white"},{"a":[4,3],"b":[4,4],"type":"white"},{"a":[3,0],"b":[3,1],"type":"white"},{"a":[1,6],"b":[2,6],"type":"white"},{"a":[5,6],"b":[6,6],"type":"white"},{"a":[8,6],"b":[8,7],"type":"white"},{"a":[1,1],"b":[1,2],"type":"white"},{"a":[4,2],"b":[5,2],"type":"white"},{"a":[3,7],"b":[4,7],"type":"white"},{"a":[0,3],"b":[1,3],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[4,0],"b":[4,1],"type":"white"},{"a":[6,4],"b":[7,4],"type":"white"}]},{"id":"kropki_8","level":8,"diff":"困难","clues":16,"puzzle":[[0,0,5,3,0,0,4,0,0],[0,0,0,0,0,4,0,0,0],[4,0,0,0,0,9,0,0,0],[6,0,0,2,3,0,0,0,0],[0,0,2,0,0,0,0,0,0],[0,0,0,9,0,0,0,0,2],[0,0,0,0,4,0,0,0,0],[0,0,0,0,0,0,5,0,0],[0,0,0,0,2,0,3,0,0]],"solution":[[9,7,5,3,1,2,4,6,8],[2,1,3,8,6,4,9,7,5],[4,6,8,5,7,9,2,1,3],[6,5,9,2,3,7,1,8,4],[7,3,2,4,8,1,6,5,9],[1,8,4,9,5,6,7,3,2],[5,2,7,1,4,3,8,9,6],[3,4,1,6,9,8,5,2,7],[8,9,6,7,2,5,3,4,1]],"dots":[{"a":[0,4],"b":[0,5],"type":"black"},{"a":[4,2],"b":[4,3],"type":"black"},{"a":[3,3],"b":[4,3],"type":"black"},{"a":[0,5],"b":[0,6],"type":"black"},{"a":[1,0],"b":[2,0],"type":"black"},{"a":[5,1],"b":[5,2],"type":"black"},{"a":[5,5],"b":[6,5],"type":"black"},{"a":[0,5],"b":[1,5],"type":"black"},{"a":[7,7],"b":[8,7],"type":"black"},{"a":[4,2],"b":[5,2],"type":"black"},{"a":[3,7],"b":[3,8],"type":"black"},{"a":[6,1],"b":[7,1],"type":"black"},{"a":[1,0],"b":[1,1],"type":"black"},{"a":[4,3],"b":[4,4],"type":"black"},{"a":[2,6],"b":[2,7],"type":"black"},{"a":[2,6],"b":[3,6],"type":"black"},{"a":[8,6],"b":[8,7],"type":"white"},{"a":[7,3],"b":[8,3],"type":"white"},{"a":[8,0],"b":[8,1],"type":"white"},{"a":[5,5],"b":[5,6],"type":"white"},{"a":[5,4],"b":[5,5],"type":"white"},{"a":[2,1],"b":[3,1],"type":"white"},{"a":[6,6],"b":[6,7],"type":"white"},{"a":[5,6],"b":[6,6],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[6,4],"b":[6,5],"type":"white"},{"a":[3,3],"b":[3,4],"type":"white"},{"a":[4,6],"b":[4,7],"type":"white"},{"a":[3,0],"b":[4,0],"type":"white"},{"a":[6,8],"b":[7,8],"type":"white"},{"a":[4,1],"b":[4,2],"type":"white"},{"a":[1,4],"b":[2,4],"type":"white"}]},{"id":"kropki_9","level":9,"diff":"大师","clues":14,"puzzle":[[0,0,0,0,0,0,0,0,9],[8,0,0,0,5,0,0,0,0],[0,0,0,9,0,8,0,0,0],[0,0,0,5,0,0,0,7,0],[0,0,0,3,0,0,0,6,5],[0,6,0,0,0,0,0,0,0],[0,0,6,0,2,0,0,3,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[6,4,5,2,1,7,3,8,9],[8,3,9,6,5,4,2,1,7],[7,1,2,9,3,8,5,4,6],[9,8,3,5,4,6,1,7,2],[2,7,1,3,8,9,4,6,5],[5,6,4,1,7,2,8,9,3],[4,5,6,7,2,1,9,3,8],[3,9,8,4,6,5,7,2,1],[1,2,7,8,9,3,6,5,4]],"dots":[{"a":[7,3],"b":[8,3],"type":"black"},{"a":[1,5],"b":[1,6],"type":"black"},{"a":[8,5],"b":[8,6],"type":"black"},{"a":[6,4],"b":[6,5],"type":"black"},{"a":[7,7],"b":[7,8],"type":"black"},{"a":[1,6],"b":[1,7],"type":"black"},{"a":[4,6],"b":[5,6],"type":"black"},{"a":[0,3],"b":[0,4],"type":"black"},{"a":[7,2],"b":[7,3],"type":"black"},{"a":[3,4],"b":[4,4],"type":"black"},{"a":[5,5],"b":[6,5],"type":"black"},{"a":[2,1],"b":[2,2],"type":"black"},{"a":[8,0],"b":[8,1],"type":"black"},{"a":[1,5],"b":[2,5],"type":"black"},{"a":[0,6],"b":[1,6],"type":"white"},{"a":[5,6],"b":[5,7],"type":"white"},{"a":[2,2],"b":[3,2],"type":"white"},{"a":[2,4],"b":[3,4],"type":"white"},{"a":[8,2],"b":[8,3],"type":"white"},{"a":[6,2],"b":[6,3],"type":"white"},{"a":[1,8],"b":[2,8],"type":"white"},{"a":[8,6],"b":[8,7],"type":"white"},{"a":[3,0],"b":[3,1],"type":"white"},{"a":[6,0],"b":[7,0],"type":"white"},{"a":[7,6],"b":[8,6],"type":"white"},{"a":[3,3],"b":[3,4],"type":"white"},{"a":[1,0],"b":[2,0],"type":"white"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[5,6],"b":[6,6],"type":"white"},{"a":[8,7],"b":[8,8],"type":"white"},{"a":[7,2],"b":[8,2],"type":"white"},{"a":[3,1],"b":[4,1],"type":"white"}]},{"id":"kropki_10","level":10,"diff":"大师","clues":12,"puzzle":[[0,0,0,0,8,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,2],[0,0,0,0,5,8,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,0,0,0],[0,0,0,0,0,1,0,0,0],[0,0,0,0,0,4,9,7,0],[0,2,0,0,0,5,0,6,0]],"solution":[[6,9,5,1,8,2,4,3,7],[2,8,1,4,3,7,5,9,6],[7,3,4,5,9,6,1,8,2],[9,4,7,6,5,8,2,1,3],[3,1,2,7,4,9,6,5,8],[8,5,6,2,1,3,7,4,9],[5,7,9,8,6,1,3,2,4],[1,6,8,3,2,4,9,7,5],[4,2,3,9,7,5,8,6,1]],"dots":[{"a":[7,4],"b":[7,5],"type":"black"},{"a":[8,0],"b":[8,1],"type":"black"},{"a":[3,6],"b":[3,7],"type":"black"},{"a":[0,5],"b":[0,6],"type":"black"},{"a":[4,1],"b":[4,2],"type":"black"},{"a":[5,3],"b":[5,4],"type":"black"},{"a":[6,7],"b":[6,8],"type":"black"},{"a":[2,6],"b":[3,6],"type":"black"},{"a":[5,7],"b":[6,7],"type":"black"},{"a":[1,5],"b":[2,5],"type":"white"},{"a":[2,3],"b":[3,3],"type":"white"},{"a":[7,7],"b":[8,7],"type":"white"},{"a":[2,2],"b":[2,3],"type":"white"},{"a":[2,8],"b":[3,8],"type":"white"},{"a":[3,3],"b":[3,4],"type":"white"},{"a":[0,1],"b":[1,1],"type":"white"},{"a":[4,7],"b":[5,7],"type":"white"},{"a":[6,2],"b":[7,2],"type":"white"},{"a":[2,1],"b":[2,2],"type":"white"},{"a":[1,3],"b":[1,4],"type":"white"},{"a":[6,2],"b":[6,3],"type":"white"},{"a":[5,1],"b":[5,2],"type":"white"},{"a":[3,3],"b":[4,3],"type":"white"},{"a":[7,3],"b":[7,4],"type":"white"},{"a":[1,7],"b":[2,7],"type":"white"},{"a":[7,6],"b":[8,6],"type":"white"},{"a":[4,8],"b":[5,8],"type":"white"},{"a":[3,5],"b":[4,5],"type":"white"},{"a":[6,6],"b":[6,7],"type":"white"},{"a":[8,1],"b":[8,2],"type":"white"},{"a":[0,6],"b":[1,6],"type":"white"},{"a":[1,3],"b":[2,3],"type":"white"}]}]},{"id":"gt","name":"不等号数独","en":"Greater-Than","size":9,"rule":"宫内相邻格需满足标出的不等号（< > ^ v）大小关系。","puzzles":[{"id":"gt_1","level":1,"diff":"入门","clues":30,"puzzle":[[0,0,3,7,0,1,0,4,0],[0,0,0,0,0,4,0,0,0],[4,0,0,9,0,0,8,0,7],[2,0,0,0,0,0,0,7,6],[0,0,0,0,0,2,1,0,8],[0,8,0,0,4,0,5,0,3],[3,1,9,0,0,8,0,0,5],[0,0,7,0,0,0,9,0,1],[0,5,2,0,0,3,0,0,0]],"solution":[[5,9,3,7,8,1,6,4,2],[1,7,8,2,6,4,3,5,9],[4,2,6,9,3,5,8,1,7],[2,3,5,8,1,9,4,7,6],[7,6,4,3,5,2,1,9,8],[9,8,1,6,4,7,5,2,3],[3,1,9,4,7,8,2,6,5],[8,4,7,5,2,6,9,3,1],[6,5,2,1,9,3,7,8,4]],"gt":{"h":[["<",">","","<",">","",">",">"],["<","<","","<",">","","<","<"],[">","<","",">","<","",">","<"],["<","<","",">","<","","<",">"],[">",">","","<",">","","<",">"],[">",">","",">","<","",">","<"],[">","<","","<","<","","<",">"],[">","<","",">","<","",">",">"],[">",">","","<",">","","<",">"]],"v":[["v","v","^","v","v","^","v","^","^"],["^","v","v","^","v","^","^","v","v"],["","","","","","","","",""],["^","^","v","v","^","v","v","^","^"],["^","^","v","^","v","^","^","v","v"],["","","","","","","","",""],["^","^","v","^","v","v","^","v","v"],["v","^","v","v","^","v","v","^","^"]]}},{"id":"gt_2","level":2,"diff":"入门","clues":26,"puzzle":[[2,0,0,0,9,0,6,0,0],[0,0,0,8,0,0,2,4,0],[6,0,0,2,0,0,0,0,0],[0,0,0,0,2,0,0,1,0],[1,0,0,0,0,0,0,0,2],[4,0,5,0,3,9,0,0,6],[9,0,0,0,0,0,5,2,0],[0,0,0,5,0,0,1,9,3],[0,0,2,0,0,3,0,0,0]],"solution":[[2,5,4,3,9,1,6,8,7],[3,9,1,8,6,7,2,4,5],[6,7,8,2,5,4,9,3,1],[8,6,7,4,2,5,3,1,9],[1,3,9,7,8,6,4,5,2],[4,2,5,1,3,9,8,7,6],[9,1,3,6,7,8,5,2,4],[7,8,6,5,4,2,1,9,3],[5,4,2,9,1,3,7,6,8]],"gt":{"h":[["<",">","","<",">","","<",">"],["<",">","",">","<","","<","<"],["<","<","","<",">","",">",">"],[">","<","",">","<","",">","<"],["<","<","","<",">","","<",">"],[">","<","","<","<","",">",">"],[">","<","","<","<","",">","<"],["<",">","",">",">","","<",">"],[">",">","",">","<","",">","<"]],"v":[["^","^","v","^","v","^","v","v","v"],["^","v","^","v","v","v","^","v","v"],["","","","","","","","",""],["v","v","^","^","^","^","^","^","v"],["^","v","v","v","v","^","^","^","^"],["","","","","","","","",""],["v","^","^","v","v","v","v","^","v"],["v","v","v","^","v","^","^","v","^"]]}},{"id":"gt_3","level":3,"diff":"简单","clues":22,"puzzle":[[8,0,0,0,0,1,0,0,4],[0,0,0,0,0,0,0,0,0],[5,0,0,0,0,4,0,0,0],[0,0,0,0,0,0,1,0,7],[0,5,0,0,4,9,0,0,0],[0,0,0,5,1,0,0,2,0],[0,0,0,0,0,0,7,0,5],[0,6,0,0,7,0,9,0,2],[7,1,0,0,0,0,8,0,0]],"solution":[[8,3,6,7,5,1,2,9,4],[9,4,2,3,8,6,5,7,1],[5,7,1,9,2,4,6,8,3],[2,9,4,8,6,3,1,5,7],[1,5,7,2,4,9,3,6,8],[6,8,3,5,1,7,4,2,9],[4,2,9,6,3,8,7,1,5],[3,6,8,1,7,5,9,4,2],[7,1,5,4,9,2,8,3,6]],"gt":{"h":[[">","<","",">",">","","<",">"],[">",">","","<",">","","<",">"],["<",">","",">","<","","<",">"],["<",">","",">",">","","<","<"],["<","<","","<","<","","<","<"],["<",">","",">","<","",">","<"],[">","<","",">","<","",">","<"],["<","<","","<",">","",">",">"],[">","<","","<",">","",">","<"]],"v":[["^","^","v","v","^","^","^","v","v"],["v","^","v","^","v","v","^","^","^"],["","","","","","","","",""],["v","v","^","v","v","^","^","^","^"],["^","^","v","^","v","v","^","v","^"],["","","","","","","","",""],["v","^","v","v","^","v","^","^","v"],["^","v","v","^","^","v","v","v","^"]]}},{"id":"gt_4","level":4,"diff":"简单","clues":18,"puzzle":[[0,0,0,0,0,2,0,1,0],[0,0,0,0,4,0,0,0,5],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[7,0,0,9,2,0,0,0,0],[0,4,0,0,7,1,6,0,0],[0,2,5,0,8,0,4,0,0],[0,0,9,0,0,0,0,0,6],[0,0,0,0,6,0,0,0,0]],"solution":[[5,6,7,8,9,2,3,1,4],[9,8,2,1,4,3,7,6,5],[4,1,3,6,5,7,2,8,9],[2,9,6,4,3,8,1,5,7],[7,5,1,9,2,6,8,4,3],[3,4,8,5,7,1,6,9,2],[6,2,5,3,8,9,4,7,1],[8,3,9,7,1,4,5,2,6],[1,7,4,2,6,5,9,3,8]],"gt":{"h":[["<","<","","<",">","",">","<"],[">",">","","<",">","",">",">"],[">","<","",">","<","","<","<"],["<",">","",">","<","","<","<"],[">",">","",">","<","",">",">"],["<","<","","<",">","","<",">"],[">","<","","<","<","","<",">"],[">","<","",">","<","",">","<"],["<",">","","<",">","",">","<"]],"v":[["^","^","v","v","v","^","^","^","^"],["v","v","^","^","^","^","v","^","^"],["","","","","","","","",""],["^","v","v","^","v","v","^","v","v"],["v","v","^","v","^","v","v","^","v"],["","","","","","","","",""],["^","^","^","^","v","v","^","v","^"],["v","^","v","v","^","^","^","^","^"]]}},{"id":"gt_5","level":5,"diff":"中等","clues":14,"puzzle":[[0,0,1,0,0,0,5,0,0],[0,0,3,0,0,0,0,0,0],[0,0,0,7,0,8,0,0,0],[0,0,0,0,7,0,0,0,0],[0,0,0,6,0,0,0,7,0],[0,0,0,0,4,0,0,0,0],[7,0,0,0,0,4,0,5,9],[0,0,0,0,0,0,0,0,0],[9,0,0,0,0,0,0,0,0]],"solution":[[8,7,1,4,2,3,5,9,6],[4,2,3,9,5,6,8,1,7],[6,9,5,7,1,8,3,2,4],[5,6,9,8,7,1,2,4,3],[3,4,2,6,9,5,1,7,8],[1,8,7,3,4,2,9,6,5],[7,1,8,2,3,4,6,5,9],[2,3,4,5,6,9,7,8,1],[9,5,6,1,8,7,4,3,2]],"gt":{"h":[[">",">","",">","<","","<",">"],[">","<","",">","<","",">","<"],["<",">","",">","<","",">","<"],["<","<","",">",">","","<",">"],["<",">","","<",">","","<","<"],["<",">","","<",">","",">",">"],[">","<","","<","<","",">","<"],["<","<","","<","<","","<",">"],[">","<","","<",">","",">",">"]],"v":[["v","v","^","^","^","^","^","v","^"],["^","^","^","v","v","^","v","^","v"],["","","","","","","","",""],["v","v","v","v","^","^","v","^","^"],["v","^","^","v","v","v","^","v","v"],["","","","","","","","",""],["v","^","v","^","^","^","^","^","v"],["^","^","^","v","^","v","v","v","^"]]}},{"id":"gt_6","level":6,"diff":"中等","clues":11,"puzzle":[[0,0,0,0,0,0,0,4,0],[0,0,1,0,0,0,0,0,0],[4,9,0,0,0,0,0,0,0],[0,0,0,0,5,0,0,0,0],[0,0,0,4,0,0,0,0,0],[0,0,0,0,0,3,0,0,0],[0,0,0,5,0,0,0,0,0],[0,8,0,0,0,0,0,0,0],[5,0,6,0,0,0,0,0,0]],"solution":[[2,3,7,6,1,5,9,4,8],[6,5,1,9,4,8,7,3,2],[4,9,8,3,2,7,5,6,1],[7,2,3,1,5,6,4,8,9],[1,6,5,4,8,9,3,2,7],[8,4,9,2,7,3,6,1,5],[3,7,2,5,6,1,8,9,4],[9,8,4,7,3,2,1,5,6],[5,1,6,8,9,4,2,7,3]],"gt":{"h":[["<","<","",">","<","",">","<"],[">",">","",">","<","",">",">"],["<",">","",">","<","","<",">"],[">","<","","<","<","","<","<"],["<",">","","<","<","",">","<"],[">","<","","<",">","",">","<"],["<",">","","<",">","","<",">"],[">",">","",">",">","","<","<"],[">","<","","<",">","","<",">"]],"v":[["^","^","v","^","^","^","v","v","v"],["v","^","^","v","v","v","v","^","v"],["","","","","","","","",""],["v","^","^","^","^","^","v","v","v"],["^","v","^","v","v","v","^","v","v"],["","","","","","","","",""],["^","^","^","^","v","^","v","v","^"],["v","v","^","^","^","^","^","^","v"]]}},{"id":"gt_7","level":7,"diff":"困难","clues":8,"puzzle":[[3,0,2,0,0,0,0,0,1],[0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,7],[0,0,0,0,0,7,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,9,0,0,0,0,0,0],[0,0,6,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[3,8,2,6,5,4,7,9,1],[6,5,4,9,7,1,8,3,2],[9,7,1,3,8,2,5,6,4],[1,3,8,2,6,5,9,4,7],[2,6,5,4,9,7,3,1,8],[4,9,7,1,3,8,6,2,5],[5,4,9,7,1,3,2,8,6],[8,2,6,5,4,9,1,7,3],[7,1,3,8,2,6,4,5,9]],"gt":{"h":[["<",">","",">",">","","<",">"],[">",">","",">",">","",">",">"],[">",">","","<",">","","<",">"],["<","<","","<",">","",">","<"],["<",">","","<",">","",">","<"],["<",">","","<","<","",">","<"],[">","<","",">","<","","<",">"],[">","<","",">","<","","<",">"],[">","<","",">","<","","<","<"]],"v":[["^","v","^","^","^","v","^","v","^"],["^","^","v","v","^","^","v","^","^"],["","","","","","","","",""],["^","^","v","^","^","^","v","v","^"],["^","^","^","v","v","^","^","^","v"],["","","","","","","","",""],["^","v","v","v","^","^","v","v","v"],["v","v","v","^","v","v","^","v","^"]]}},{"id":"gt_8","level":8,"diff":"困难","clues":6,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,6,0,0,0,0,0],[0,0,3,0,0,0,0,0,0],[0,0,0,0,0,0,7,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,7,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,6,0]],"solution":[[2,4,6,5,3,1,8,9,7],[8,7,9,6,2,4,5,1,3],[1,5,3,7,9,8,4,2,6],[4,6,2,3,1,5,7,8,9],[5,3,1,9,8,7,6,4,2],[7,9,8,2,4,6,3,5,1],[9,8,7,4,6,2,1,3,5],[6,2,4,1,5,3,9,7,8],[3,1,5,8,7,9,2,6,4]],"gt":{"h":[["<","<","",">",">","","<",">"],[">","<","",">","<","",">","<"],["<",">","","<",">","",">","<"],["<",">","",">","<","","<","<"],[">",">","",">",">","",">",">"],["<",">","","<","<","","<",">"],[">",">","","<",">","","<","<"],[">","<","","<",">","",">","<"],[">","<","",">","<","","<",">"]],"v":[["^","^","^","^","v","^","v","v","v"],["v","v","v","^","^","^","v","^","^"],["","","","","","","","",""],["^","v","v","^","^","^","v","v","v"],["^","^","^","v","v","v","v","^","v"],["","","","","","","","",""],["v","v","v","v","v","^","^","^","^"],["v","v","^","^","^","^","v","v","v"]]}},{"id":"gt_9","level":9,"diff":"大师","clues":4,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,8,0,0,0,0,0,0,0],[0,0,0,3,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,2],[0,0,0,0,0,0,0,0,7],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[9,6,3,5,8,7,1,2,4],[7,8,5,4,2,1,9,6,3],[1,2,4,3,6,9,7,8,5],[4,7,2,6,1,3,5,9,8],[5,9,8,2,7,4,3,1,6],[3,1,6,8,9,5,4,7,2],[6,4,1,9,3,8,2,5,7],[8,3,9,7,5,2,6,4,1],[2,5,7,1,4,6,8,3,9]],"gt":{"h":[[">",">","","<",">","","<","<"],["<",">","",">",">","",">",">"],["<","<","","<","<","","<",">"],["<",">","",">","<","","<",">"],["<",">","","<",">","",">","<"],[">","<","","<",">","","<",">"],[">",">","",">","<","","<","<"],[">","<","",">",">","",">",">"],["<","<","","<","<","",">","<"]],"v":[["v","^","^","v","v","v","^","^","v"],["v","v","v","v","^","^","v","^","^"],["","","","","","","","",""],["^","^","^","v","^","^","v","v","v"],["v","v","v","^","^","^","^","^","v"],["","","","","","","","",""],["^","v","^","v","^","v","^","v","v"],["v","^","v","v","v","^","^","v","^"]]}},{"id":"gt_10","level":10,"diff":"大师","clues":2,"puzzle":[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,6],[0,0,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"solution":[[9,4,5,6,2,8,7,1,3],[8,2,6,3,1,7,4,5,9],[1,3,7,4,9,5,6,8,2],[5,9,4,2,8,6,3,7,1],[6,8,2,1,7,3,9,4,5],[7,1,3,9,5,4,2,6,8],[3,7,1,5,4,9,8,2,6],[2,6,8,7,3,1,5,9,4],[4,5,9,8,6,2,1,3,7]],"gt":{"h":[[">","<","",">","<","",">","<"],[">","<","",">","<","","<","<"],["<","<","","<",">","","<",">"],["<",">","","<",">","","<",">"],["<",">","","<",">","",">","<"],[">","<","",">",">","","<","<"],["<",">","",">","<","",">","<"],["<","<","",">",">","","<",">"],["<","<","",">",">","","<","<"]],"v":[["v","v","^","v","v","v","v","^","^"],["v","^","^","^","^","v","^","^","v"],["","","","","","","","",""],["^","v","v","v","v","v","^","v","^"],["^","v","^","^","v","^","v","^","^"],["","","","","","","","",""],["v","v","^","^","v","v","v","^","v"],["^","v","^","^","^","^","v","v","^"]]}}]},{"id":"oddeven","name":"奇偶数独","en":"Odd-Even","size":9,"rule":"圆形底纹格必须填奇数，方形底纹格必须填偶数。","puzzles":[{"id":"oddeven_1","level":1,"diff":"入门","clues":36,"puzzle":[[9,0,0,0,6,7,3,0,0],[0,7,1,5,0,0,4,9,8],[0,3,0,0,9,4,0,0,1],[0,8,6,0,0,0,0,0,9],[0,0,0,0,4,8,0,0,0],[0,0,2,0,0,0,8,4,6],[1,0,0,0,5,9,6,0,0],[5,9,0,7,0,6,2,0,0],[0,6,7,3,1,0,0,0,0]],"solution":[[9,4,8,1,6,7,3,2,5],[6,7,1,5,2,3,4,9,8],[2,3,5,8,9,4,7,6,1],[4,8,6,2,7,1,5,3,9],[3,5,9,6,4,8,1,7,2],[7,1,2,9,3,5,8,4,6],[1,2,3,4,5,9,6,8,7],[5,9,4,7,8,6,2,1,3],[8,6,7,3,1,2,9,5,4]],"parity":[[1,0,0,1,2,1,0,2,0],[0,0,0,0,2,1,2,1,2],[2,1,1,0,0,2,1,2,1],[2,0,0,0,1,1,1,1,1],[1,1,1,2,2,2,1,1,2],[0,1,2,0,0,1,2,0,2],[1,2,0,2,1,1,0,2,1],[0,1,2,0,2,2,0,0,1],[2,0,0,0,0,2,1,0,0]]},{"id":"oddeven_2","level":2,"diff":"入门","clues":33,"puzzle":[[0,0,0,0,0,0,8,0,0],[1,0,0,6,0,0,0,2,0],[4,2,0,0,0,9,6,3,0],[0,0,3,5,0,0,0,0,0],[8,9,1,7,3,0,0,5,0],[2,0,4,0,9,0,0,6,0],[5,0,0,9,0,8,3,0,0],[0,3,6,4,2,5,0,0,8],[0,0,0,0,6,0,2,0,0]],"solution":[[3,6,7,2,5,4,8,1,9],[1,8,9,6,7,3,5,2,4],[4,2,5,1,8,9,6,3,7],[6,7,3,5,4,2,9,8,1],[8,9,1,7,3,6,4,5,2],[2,5,4,8,9,1,7,6,3],[5,4,2,9,1,8,3,7,6],[7,3,6,4,2,5,1,9,8],[9,1,8,3,6,7,2,4,5]],"parity":[[1,2,1,0,1,0,2,1,1],[1,0,1,0,1,0,1,0,2],[0,2,1,1,2,1,2,1,1],[0,1,0,0,2,2,1,2,1],[0,1,1,1,1,0,2,1,2],[0,1,2,2,1,1,0,2,0],[1,2,0,1,1,2,0,1,2],[1,1,2,2,0,1,1,0,0],[0,1,2,1,2,1,2,0,0]]},{"id":"oddeven_3","level":3,"diff":"简单","clues":30,"puzzle":[[3,2,5,9,0,0,0,4,0],[0,0,6,4,1,0,0,0,2],[0,7,0,0,0,0,0,0,0],[0,0,0,5,0,3,0,6,0],[0,3,0,8,6,9,0,0,7],[0,8,0,0,0,0,0,0,3],[0,0,0,6,9,0,1,7,0],[0,0,0,7,4,0,2,0,5],[0,0,4,2,0,0,0,0,0]],"solution":[[3,2,5,9,8,6,7,4,1],[8,9,6,4,1,7,3,5,2],[4,7,1,3,5,2,9,8,6],[1,4,7,5,2,3,8,6,9],[5,3,2,8,6,9,4,1,7],[6,8,9,1,7,4,5,2,3],[2,5,3,6,9,8,1,7,4],[9,6,8,7,4,1,2,3,5],[7,1,4,2,3,5,6,9,8]],"parity":[[0,2,1,1,2,2,0,2,0],[2,0,2,0,1,1,0,1,0],[2,0,1,1,0,0,1,2,0],[0,2,0,0,2,1,0,2,0],[1,0,0,2,0,1,2,1,1],[0,2,1,0,1,0,1,2,1],[0,1,1,2,0,2,0,1,2],[0,2,0,1,2,0,2,1,1],[1,0,2,0,1,0,2,1,2]]},{"id":"oddeven_4","level":4,"diff":"简单","clues":28,"puzzle":[[4,8,0,0,2,0,0,0,0],[0,0,9,0,1,0,7,5,0],[0,7,0,0,0,6,8,0,0],[0,0,3,7,0,0,0,6,5],[0,0,0,0,0,2,0,0,0],[0,0,0,8,3,0,0,7,4],[0,0,0,0,7,4,5,0,0],[2,4,0,0,0,5,0,0,0],[0,0,0,1,8,0,4,0,0]],"solution":[[4,8,1,5,2,7,6,3,9],[3,6,9,4,1,8,7,5,2],[5,7,2,3,9,6,8,4,1],[8,9,3,7,4,1,2,6,5],[7,1,4,6,5,2,9,8,3],[6,2,5,8,3,9,1,7,4],[1,3,8,2,7,4,5,9,6],[2,4,7,9,6,5,3,1,8],[9,5,6,1,8,3,4,2,7]],"parity":[[2,0,1,0,0,1,2,1,0],[0,2,1,0,0,2,0,1,2],[0,1,2,0,1,2,0,0,0],[2,1,1,1,2,1,2,0,0],[0,0,0,0,1,0,1,0,1],[2,2,1,0,0,1,1,0,2],[0,1,0,0,0,2,1,0,2],[2,2,1,1,2,0,1,0,2],[1,0,0,0,2,1,0,2,1]]},{"id":"oddeven_5","level":5,"diff":"中等","clues":26,"puzzle":[[0,0,0,0,0,2,0,6,0],[0,0,0,0,0,3,2,0,0],[2,4,0,0,0,5,0,0,0],[0,0,9,0,0,8,7,0,0],[0,0,5,0,0,1,0,0,4],[8,2,0,6,0,0,0,0,0],[0,0,0,0,0,0,4,8,2],[0,1,0,0,0,4,0,7,0],[0,8,2,0,0,6,1,0,0]],"solution":[[3,9,1,8,4,2,5,6,7],[7,5,6,1,9,3,2,4,8],[2,4,8,7,6,5,9,1,3],[1,3,9,4,2,8,7,5,6],[6,7,5,9,3,1,8,2,4],[8,2,4,6,5,7,3,9,1],[5,6,7,3,1,9,4,8,2],[9,1,3,2,8,4,6,7,5],[4,8,2,5,7,6,1,3,9]],"parity":[[1,0,0,2,2,2,1,2,0],[1,0,2,1,0,1,2,2,2],[0,0,2,0,2,0,1,1,1],[1,0,0,2,0,2,1,1,2],[2,0,1,0,1,0,0,2,0],[0,0,2,2,1,1,0,0,1],[1,0,0,1,0,1,0,2,0],[0,1,0,0,2,2,2,1,1],[2,2,2,0,1,2,1,1,1]]},{"id":"oddeven_6","level":6,"diff":"中等","clues":24,"puzzle":[[0,3,0,0,6,0,0,1,0],[0,0,0,0,9,7,8,0,0],[0,0,6,5,0,2,0,0,0],[0,7,4,0,0,1,0,0,0],[0,2,3,0,0,6,0,5,0],[1,0,5,0,3,9,0,0,7],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,4,0,0,0],[4,0,0,0,0,0,3,0,0]],"solution":[[7,3,9,4,6,8,2,1,5],[2,5,1,3,9,7,8,6,4],[8,4,6,5,1,2,7,9,3],[6,7,4,8,5,1,9,3,2],[9,2,3,7,4,6,1,5,8],[1,8,5,2,3,9,6,4,7],[5,6,8,1,2,3,4,7,9],[3,1,2,9,7,4,5,8,6],[4,9,7,6,8,5,3,2,1]],"parity":[[1,1,1,2,0,0,2,1,0],[2,1,1,1,0,0,2,2,0],[2,2,2,1,1,2,1,0,1],[0,1,2,0,1,0,0,1,0],[1,0,1,0,0,2,1,1,0],[1,0,1,2,1,1,0,2,0],[1,2,0,1,0,1,2,1,0],[0,1,2,1,0,0,1,2,2],[2,1,1,2,2,1,0,2,0]]},{"id":"oddeven_7","level":7,"diff":"困难","clues":22,"puzzle":[[0,0,4,0,0,2,0,0,0],[1,0,3,0,4,8,0,0,0],[0,0,9,0,0,0,4,0,0],[0,0,0,4,0,6,0,0,0],[0,2,0,0,0,3,8,4,0],[0,0,8,5,0,0,0,0,0],[8,0,6,0,0,5,0,0,7],[0,0,0,0,0,0,6,0,0],[0,0,1,0,0,0,0,0,0]],"solution":[[6,8,4,9,5,2,7,3,1],[1,7,3,6,4,8,9,2,5],[2,5,9,3,7,1,4,6,8],[3,1,7,4,8,6,5,9,2],[9,2,5,7,1,3,8,4,6],[4,6,8,5,2,9,1,7,3],[8,4,6,2,9,5,3,1,7],[5,9,2,1,3,7,6,8,4],[7,3,1,8,6,4,2,5,9]],"parity":[[2,2,2,1,1,0,0,0,1],[1,1,1,0,0,2,1,2,0],[0,0,0,0,1,1,2,2,2],[0,0,1,0,0,2,0,1,2],[1,2,0,1,0,0,0,2,0],[2,2,2,0,2,0,1,1,1],[2,0,0,0,1,1,0,0,0],[0,0,2,1,1,1,2,2,2],[0,0,0,0,0,2,2,1,1]]},{"id":"oddeven_8","level":8,"diff":"困难","clues":20,"puzzle":[[0,0,0,0,0,1,0,0,0],[7,4,3,6,2,0,0,0,0],[0,0,0,3,0,0,0,0,0],[0,0,0,8,0,0,0,0,6],[0,0,8,1,0,0,9,0,0],[0,6,0,0,0,0,4,8,0],[0,0,0,0,1,0,0,0,7],[0,0,0,4,7,0,0,0,0],[0,0,0,0,0,3,0,0,0]],"solution":[[8,2,6,5,9,1,7,3,4],[7,4,3,6,2,8,1,5,9],[1,9,5,3,4,7,8,6,2],[9,5,7,8,3,4,2,1,6],[4,3,8,1,6,2,9,7,5],[2,6,1,7,5,9,4,8,3],[3,8,2,9,1,6,5,4,7],[6,1,9,4,7,5,3,2,8],[5,7,4,2,8,3,6,9,1]],"parity":[[0,0,2,0,1,1,0,0,2],[0,2,1,2,0,2,0,1,0],[1,1,1,1,2,1,2,2,0],[1,1,1,2,1,2,2,1,0],[2,1,2,1,2,2,1,1,1],[0,0,0,1,0,0,2,2,1],[1,2,0,1,1,0,1,0,0],[0,1,0,0,0,0,1,2,2],[1,0,0,2,2,1,2,0,0]]},{"id":"oddeven_9","level":9,"diff":"大师","clues":18,"puzzle":[[1,4,0,0,0,0,0,8,0],[0,0,0,5,0,0,0,0,0],[8,0,0,4,0,0,0,9,6],[0,0,9,0,0,0,0,0,2],[0,3,0,0,0,0,9,0,0],[0,0,0,0,0,0,0,4,0],[0,8,5,0,0,0,0,7,0],[0,0,6,0,0,0,0,0,0],[0,0,0,0,0,0,0,3,0]],"solution":[[1,4,3,6,2,9,7,8,5],[9,6,2,5,7,8,3,1,4],[8,5,7,4,3,1,2,9,6],[5,7,9,3,8,4,1,6,2],[4,3,8,2,1,6,9,5,7],[6,2,1,7,9,5,8,4,3],[3,8,5,1,4,2,6,7,9],[7,9,6,8,5,3,4,2,1],[2,1,4,9,6,7,5,3,8]],"parity":[[1,0,1,2,0,1,1,0,1],[1,0,0,1,0,0,0,1,2],[2,1,1,2,0,0,2,1,0],[1,1,1,0,0,2,1,2,2],[0,1,2,2,1,0,1,1,1],[2,0,1,1,1,0,2,0,1],[1,2,0,0,2,2,2,0,1],[0,1,2,2,0,1,0,2,0],[0,1,2,1,2,1,1,1,0]]},{"id":"oddeven_10","level":10,"diff":"大师","clues":16,"puzzle":[[0,0,0,7,0,0,0,0,8],[0,0,0,0,8,0,0,0,0],[0,4,0,5,0,0,0,1,0],[0,0,0,0,7,0,0,0,0],[0,0,0,0,0,9,1,0,0],[0,0,0,4,0,0,0,0,5],[0,7,0,8,0,0,0,0,0],[0,0,0,0,0,0,0,0,1],[0,0,0,3,4,0,0,0,0]],"solution":[[3,2,5,7,9,1,6,4,8],[9,1,7,6,8,4,5,2,3],[8,4,6,5,3,2,7,1,9],[5,9,2,1,7,8,4,3,6],[6,3,4,2,5,9,1,8,7],[7,8,1,4,6,3,2,9,5],[2,7,9,8,1,6,3,5,4],[4,5,3,9,2,7,8,6,1],[1,6,8,3,4,5,9,7,2]],"parity":[[1,0,1,1,0,1,2,0,0],[1,1,1,0,2,2,0,2,1],[2,2,2,0,0,2,0,0,1],[1,1,2,1,0,0,2,1,0],[0,0,2,0,1,0,1,2,1],[0,0,0,2,0,0,2,1,1],[2,1,0,0,1,0,0,0,2],[0,0,1,1,0,0,0,0,0],[1,2,2,1,0,0,1,1,2]]}]},{"id":"antiknight","name":"无马数独","en":"Anti-Knight","size":9,"rule":"在标准规则基础上，国际象棋马步（日字）相连的两格不可同数。","puzzles":[{"id":"antiknight_1","level":1,"diff":"入门","clues":40,"puzzle":[[4,0,7,0,9,3,8,0,0],[1,0,0,8,2,6,0,0,7],[0,2,0,0,5,0,1,9,3],[0,7,1,0,3,8,0,6,0],[0,0,0,0,0,4,5,0,1],[2,0,0,5,7,0,0,3,0],[0,0,0,3,8,0,0,4,0],[0,8,0,0,4,5,7,1,0],[6,0,5,7,0,0,3,0,2]],"solution":[[4,5,7,1,9,3,8,2,6],[1,9,3,8,2,6,4,5,7],[8,2,6,4,5,7,1,9,3],[5,7,1,9,3,8,2,6,4],[9,3,8,2,6,4,5,7,1],[2,6,4,5,7,1,9,3,8],[7,1,9,3,8,2,6,4,5],[3,8,2,6,4,5,7,1,9],[6,4,5,7,1,9,3,8,2]]},{"id":"antiknight_2","level":2,"diff":"入门","clues":36,"puzzle":[[0,9,0,0,0,0,3,0,0],[7,0,4,3,0,0,1,9,8],[0,0,2,1,9,0,0,0,0],[9,0,0,0,4,0,5,2,1],[0,4,3,0,2,0,0,0,0],[0,2,1,9,8,0,6,4,3],[0,7,6,4,0,0,2,0,0],[0,0,0,0,1,0,8,7,0],[2,1,9,0,0,0,0,0,0]],"solution":[[1,9,8,7,6,4,3,5,2],[7,6,4,3,5,2,1,9,8],[3,5,2,1,9,8,7,6,4],[9,8,7,6,4,3,5,2,1],[6,4,3,5,2,1,9,8,7],[5,2,1,9,8,7,6,4,3],[8,7,6,4,3,5,2,1,9],[4,3,5,2,1,9,8,7,6],[2,1,9,8,7,6,4,3,5]]},{"id":"antiknight_3","level":3,"diff":"简单","clues":33,"puzzle":[[3,5,0,6,1,4,9,0,0],[0,0,0,0,0,8,0,5,7],[0,0,0,3,0,0,6,0,0],[5,0,0,0,0,0,2,8,0],[1,4,9,2,0,0,0,0,0],[2,8,3,0,7,0,1,0,9],[7,0,0,4,9,0,8,0,0],[0,9,0,0,3,0,0,6,1],[0,0,0,0,0,0,0,0,2]],"solution":[[3,5,7,6,1,4,9,2,8],[6,1,4,9,2,8,3,5,7],[9,2,8,3,5,7,6,1,4],[5,7,6,1,4,9,2,8,3],[1,4,9,2,8,3,5,7,6],[2,8,3,5,7,6,1,4,9],[7,6,1,4,9,2,8,3,5],[4,9,2,8,3,5,7,6,1],[8,3,5,7,6,1,4,9,2]]},{"id":"antiknight_4","level":4,"diff":"简单","clues":31,"puzzle":[[1,0,3,4,0,8,6,0,0],[0,5,8,0,0,2,0,0,3],[6,0,2,0,0,3,0,5,0],[0,0,0,0,0,6,0,0,1],[0,0,6,0,2,0,0,0,0],[0,2,0,7,0,4,0,0,0],[3,0,5,0,6,0,0,0,7],[0,0,9,2,1,0,0,0,0],[0,0,7,3,4,0,0,0,9]],"solution":[[1,7,3,4,5,8,6,9,2],[4,5,8,6,9,2,1,7,3],[6,9,2,1,7,3,4,5,8],[7,3,4,5,8,6,9,2,1],[5,8,6,9,2,1,7,3,4],[9,2,1,7,3,4,5,8,6],[3,4,5,8,6,9,2,1,7],[8,6,9,2,1,7,3,4,5],[2,1,7,3,4,5,8,6,9]]},{"id":"antiknight_5","level":5,"diff":"中等","clues":29,"puzzle":[[0,2,0,0,0,0,0,0,5],[9,0,0,0,6,0,0,2,0],[0,0,0,3,2,0,9,1,0],[0,0,9,0,0,7,6,0,3],[0,0,7,0,5,0,0,8,9],[0,0,3,2,8,0,0,4,7],[0,0,0,0,0,6,0,0,0],[0,0,6,0,3,0,0,0,0],[0,0,2,8,9,1,0,0,0]],"solution":[[3,2,8,9,1,4,7,6,5],[9,1,4,7,6,5,3,2,8],[7,6,5,3,2,8,9,1,4],[2,8,9,1,4,7,6,5,3],[1,4,7,6,5,3,2,8,9],[6,5,3,2,8,9,1,4,7],[8,9,1,4,7,6,5,3,2],[4,7,6,5,3,2,8,9,1],[5,3,2,8,9,1,4,7,6]]},{"id":"antiknight_6","level":6,"diff":"中等","clues":27,"puzzle":[[2,0,0,0,0,8,0,0,0],[0,3,0,0,7,1,2,0,0],[0,0,1,0,9,0,4,0,0],[0,0,0,0,0,6,0,1,2],[0,0,0,7,0,2,9,5,0],[0,1,0,0,0,0,3,8,0],[0,4,0,8,0,0,0,0,9],[8,0,0,1,2,0,5,0,0],[0,0,0,0,0,0,0,0,7]],"solution":[[2,9,5,4,3,8,6,7,1],[4,3,8,6,7,1,2,9,5],[6,7,1,2,9,5,4,3,8],[9,5,4,3,8,6,7,1,2],[3,8,6,7,1,2,9,5,4],[7,1,2,9,5,4,3,8,6],[5,4,3,8,6,7,1,2,9],[8,6,7,1,2,9,5,4,3],[1,2,9,5,4,3,8,6,7]]},{"id":"antiknight_7","level":7,"diff":"困难","clues":25,"puzzle":[[0,6,0,0,2,0,9,0,0],[0,0,0,0,3,0,0,0,1],[0,0,4,8,6,0,5,0,0],[0,0,0,0,7,9,3,0,0],[2,0,0,3,0,0,0,0,0],[3,0,8,0,0,0,2,7,9],[1,0,0,0,0,3,4,8,0],[0,9,0,0,0,0,0,0,0],[0,0,6,0,0,0,0,0,0]],"solution":[[8,6,1,5,2,7,9,3,4],[5,2,7,9,3,4,8,6,1],[9,3,4,8,6,1,5,2,7],[6,1,5,2,7,9,3,4,8],[2,7,9,3,4,8,6,1,5],[3,4,8,6,1,5,2,7,9],[1,5,2,7,9,3,4,8,6],[7,9,3,4,8,6,1,5,2],[4,8,6,1,5,2,7,9,3]]},{"id":"antiknight_8","level":8,"diff":"困难","clues":23,"puzzle":[[5,0,9,0,0,3,7,0,0],[0,0,3,0,0,6,0,0,0],[7,0,6,0,0,0,0,0,0],[0,0,0,8,0,7,1,6,0],[8,0,0,0,6,0,2,0,0],[1,6,0,0,0,4,0,0,0],[9,0,0,3,7,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0]],"solution":[[5,2,9,4,8,3,7,1,6],[4,8,3,7,1,6,5,2,9],[7,1,6,5,2,9,4,8,3],[2,9,4,8,3,7,1,6,5],[8,3,7,1,6,5,2,9,4],[1,6,5,2,9,4,8,3,7],[9,4,8,3,7,1,6,5,2],[3,7,1,6,5,2,9,4,8],[6,5,2,9,4,8,3,7,1]]},{"id":"antiknight_9","level":9,"diff":"大师","clues":22,"puzzle":[[0,0,0,0,0,0,0,5,0],[0,0,0,0,0,0,0,0,9],[2,0,4,0,0,9,0,0,0],[0,0,3,0,0,2,0,0,8],[0,0,0,0,0,0,0,9,3],[0,0,0,1,0,0,0,6,0],[0,0,7,0,0,0,4,0,0],[0,2,0,0,8,0,0,3,0],[4,0,1,0,3,0,0,2,5]],"solution":[[8,1,9,3,7,6,2,5,4],[3,7,6,2,5,4,8,1,9],[2,5,4,8,1,9,3,7,6],[1,9,3,7,6,2,5,4,8],[7,6,2,5,4,8,1,9,3],[5,4,8,1,9,3,7,6,2],[9,3,7,6,2,5,4,8,1],[6,2,5,4,8,1,9,3,7],[4,8,1,9,3,7,6,2,5]]},{"id":"antiknight_10","level":10,"diff":"大师","clues":20,"puzzle":[[0,7,0,0,0,9,0,1,0],[6,0,0,0,0,0,0,7,0],[0,0,0,5,0,0,0,0,0],[7,0,0,0,0,0,0,0,0],[2,9,0,1,4,0,0,0,6],[0,4,0,0,0,6,0,0,0],[8,6,0,9,0,0,0,0,7],[0,0,0,4,0,0,0,0,2],[0,0,0,0,0,0,0,0,0]],"solution":[[5,7,8,6,2,9,3,1,4],[6,2,9,3,1,4,5,7,8],[3,1,4,5,7,8,6,2,9],[7,8,6,2,9,3,1,4,5],[2,9,3,1,4,5,7,8,6],[1,4,5,7,8,6,2,9,3],[8,6,2,9,3,1,4,5,7],[9,3,1,4,5,7,8,6,2],[4,5,7,8,6,2,9,3,1]]}]}]};
+
+const VARIANT_ICONS = {
+  classic: "9",
+  mini6: "6",
+  diagonal: "X",
+  windoku: "⊞",
+  jigsaw: "🧩",
+  killer: "∑",
+  thermo: "🌡",
+  arrow: "↗",
+  kropki: "●",
+  gt: "＜",
+  oddeven: "◐",
+  antiknight: "♞"
+};
+
+const JIGSAW_TINTS_LIGHT = [
+  "rgba(59,130,246,0.08)","rgba(16,185,129,0.08)","rgba(245,158,11,0.09)",
+  "rgba(239,68,68,0.07)","rgba(168,85,247,0.08)","rgba(20,184,166,0.08)",
+  "rgba(236,72,153,0.07)","rgba(132,204,22,0.09)","rgba(99,102,241,0.08)"
+];
+const JIGSAW_TINTS_DARK = [
+  "rgba(96,165,250,0.12)","rgba(52,211,153,0.11)","rgba(251,191,36,0.10)",
+  "rgba(248,113,113,0.11)","rgba(192,132,252,0.12)","rgba(45,212,191,0.11)",
+  "rgba(244,114,182,0.10)","rgba(163,230,53,0.10)","rgba(129,140,248,0.12)"
+];
+
+const STORE_KEY = "sudoku_master_state_v1";
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : { theme: "light", lastV: "classic", lastL: 0, records: {} };
+  } catch (e) {
+    return { theme: "light", lastV: "classic", lastL: 0, records: {} };
+  }
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch (e) {
+    // ignore storage quota / privacy errors
+  }
+}
+
+const store = loadStore();
+let curVariantIdx = Math.max(0, SUDOKU_DATA.variants.findIndex(v => v.id === store.lastV));
+let curLevelIdx = Math.max(0, Math.min(9, store.lastL || 0));
+let selected = { r: 0, c: 0 };
+let noteMode = false;
+let paused = false;
+let board = [];
+let notes = [];
+let history = [];
+let elapsed = 0;
+let timerId = null;
+let toastTimer = null;
+let solvedThisSession = false;
+
+const el = id => document.getElementById(id);
+
+function curVariant() { return SUDOKU_DATA.variants[curVariantIdx]; }
+function curPuzzle() { return curVariant().puzzles[curLevelIdx]; }
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function showToast(msg) {
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  el("themeBtn").textContent = theme === "dark" ? "☀️ 浅色" : "🌙 深色";
+  store.theme = theme;
+  saveStore();
+  renderOverlays();
+}
+
+function cloneGrid(g) { return g.map(r => r.slice()); }
+function emptyNotes(n) { return Array.from({ length: n }, () => Array.from({ length: n }, () => [])); }
+function cloneNotes(ns) { return ns.map(r => r.map(arr => arr.slice())); }
+
+function loadPuzzleState() {
+  const p = curPuzzle();
+  const v = curVariant();
+  const n = v.size;
+  const rec = store.records[p.id];
+  if (rec && Array.isArray(rec.board) && rec.board.length === n) {
+    board = cloneGrid(rec.board);
+    notes = rec.notes && rec.notes.length === n ? cloneNotes(rec.notes) : emptyNotes(n);
+    elapsed = rec.elapsed || 0;
+    solvedThisSession = !!rec.solved;
+  } else {
+    board = cloneGrid(p.puzzle);
+    notes = emptyNotes(n);
+    elapsed = 0;
+    solvedThisSession = false;
+  }
+  history = [];
+  selected = { r: 0, c: 0 };
+  paused = false;
+  el("pauseVeil").classList.remove("show");
+  el("pauseBtn").textContent = "⏸ 暂停";
+  el("resetConfirm").classList.remove("show");
+  store.lastV = v.id;
+  store.lastL = curLevelIdx;
+  saveStore();
+  startTimer();
+  renderAll();
+}
+
+function persistCurrent(solved = false) {
+  const p = curPuzzle();
+  const prev = store.records[p.id] || {};
+  store.records[p.id] = {
+    board: cloneGrid(board),
+    notes: cloneNotes(notes),
+    elapsed,
+    solved: prev.solved || solved
+  };
+  saveStore();
+}
+
+function startTimer() {
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(() => {
+    if (paused || solvedThisSession) return;
+    elapsed += 1;
+    el("timerVal").textContent = formatTime(elapsed);
+    if (elapsed % 5 === 0) persistCurrent(false);
+  }, 1000);
+}
+
+// ---------- Conflict Checking (All 12 Variant Rules) ----------
+function computeConflicts() {
+  const v = curVariant();
+  const p = curPuzzle();
+  const n = v.size;
+  const bad = new Set();
+  const mark = (r, c) => bad.add(`${r},${c}`);
+
+  const checkGroup = cells => {
+    const seen = {};
+    for (const [r, c] of cells) {
+      const val = board[r][c];
+      if (!val) continue;
+      if (!seen[val]) seen[val] = [];
+      seen[val].push([r, c]);
+    }
+    for (const k in seen) {
+      if (seen[k].length > 1) {
+        for (const [r, c] of seen[k]) mark(r, c);
+      }
+    }
+  };
+
+  // Rows & Cols
+  for (let i = 0; i < n; i++) {
+    checkGroup(Array.from({ length: n }, (_, j) => [i, j]));
+    checkGroup(Array.from({ length: n }, (_, j) => [j, i]));
+  }
+
+  // Boxes / Jigsaw regions
+  if (v.id === "mini6") {
+    for (let br = 0; br < 6; br += 2) {
+      for (let bc = 0; bc < 6; bc += 3) {
+        const g = [];
+        for (let r = br; r < br + 2; r++)
+          for (let c = bc; c < bc + 3; c++) g.push([r, c]);
+        checkGroup(g);
+      }
+    }
+  } else if (v.id === "jigsaw" && p.regions) {
+    const buckets = Array.from({ length: 9 }, () => []);
+    for (let r = 0; r < 9; r++)
+      for (let c = 0; c < 9; c++) buckets[p.regions[r][c]].push([r, c]);
+    buckets.forEach(checkGroup);
+  } else {
+    for (let br = 0; br < 9; br += 3) {
+      for (let bc = 0; bc < 9; bc += 3) {
+        const g = [];
+        for (let r = br; r < br + 3; r++)
+          for (let c = bc; c < bc + 3; c++) g.push([r, c]);
+        checkGroup(g);
+      }
+    }
+  }
+
+  // Variant-specific rules
+  if (v.id === "diagonal") {
+    checkGroup(Array.from({ length: 9 }, (_, i) => [i, i]));
+    checkGroup(Array.from({ length: 9 }, (_, i) => [i, 8 - i]));
+  } else if (v.id === "windoku") {
+    for (const wr of [1, 5]) {
+      for (const wc of [1, 5]) {
+        const g = [];
+        for (let r = wr; r < wr + 3; r++)
+          for (let c = wc; c < wc + 3; c++) g.push([r, c]);
+        checkGroup(g);
+      }
+    }
+  } else if (v.id === "antiknight") {
+    const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const val = board[r][c];
+        if (!val) continue;
+        for (const [dr, dc] of jumps) {
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < 9 && cc >= 0 && cc < 9 && board[rr][cc] === val) {
+            mark(r, c); mark(rr, cc);
+          }
+        }
+      }
+    }
+  } else if (v.id === "killer" && p.cages) {
+    for (const cage of p.cages) {
+      checkGroup(cage.cells);
+      let sum = 0, full = true;
+      for (const [r, c] of cage.cells) {
+        if (!board[r][c]) full = false;
+        sum += board[r][c];
+      }
+      if ((full && sum !== cage.sum) || sum > cage.sum) {
+        cage.cells.forEach(([r, c]) => { if (board[r][c]) mark(r, c); });
+      }
+    }
+  } else if (v.id === "thermo" && p.thermos) {
+    for (const path of p.thermos) {
+      for (let i = 0; i < path.length; i++) {
+        const [r1, c1] = path[i];
+        const v1 = board[r1][c1];
+        if (!v1) continue;
+        for (let j = i + 1; j < path.length; j++) {
+          const [r2, c2] = path[j];
+          const v2 = board[r2][c2];
+          if (v2 && v1 >= v2) {
+            mark(r1, c1); mark(r2, c2);
+          }
+        }
+      }
+    }
+  } else if (v.id === "arrow" && p.arrows) {
+    for (const ar of p.arrows) {
+      const [hr, hc] = ar.head;
+      const hv = board[hr][hc];
+      let sum = 0, full = true;
+      for (const [r, c] of ar.shaft) {
+        if (!board[r][c]) full = false;
+        sum += board[r][c];
+      }
+      if (hv && ((full && sum !== hv) || sum > hv)) {
+        mark(hr, hc);
+        ar.shaft.forEach(([r, c]) => { if (board[r][c]) mark(r, c); });
+      }
+    }
+  } else if (v.id === "kropki" && p.dots) {
+    for (const d of p.dots) {
+      const [r1, c1] = d.a, [r2, c2] = d.b;
+      const a = board[r1][c1], b = board[r2][c2];
+      if (!a || !b) continue;
+      if (d.type === "black" && !(a === 2 * b || b === 2 * a)) {
+        mark(r1, c1); mark(r2, c2);
+      } else if (d.type === "white" && Math.abs(a - b) !== 1) {
+        mark(r1, c1); mark(r2, c2);
+      }
+    }
+  } else if (v.id === "gt" && p.gt) {
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 8; c++) {
+        const ch = p.gt.h[r][c];
+        const a = board[r][c], b = board[r][c + 1];
+        if (!ch || !a || !b) continue;
+        if ((ch === "<" && !(a < b)) || (ch === ">" && !(a > b))) {
+          mark(r, c); mark(r, c + 1);
+        }
+      }
+    }
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 9; c++) {
+        const ch = p.gt.v[r][c];
+        const a = board[r][c], b = board[r + 1][c];
+        if (!ch || !a || !b) continue;
+        if ((ch === "^" && !(a < b)) || (ch === "v" && !(a > b))) {
+          mark(r, c); mark(r + 1, c);
+        }
+      }
+    }
+  } else if (v.id === "oddeven" && p.parity) {
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const val = board[r][c];
+        const m = p.parity[r][c];
+        if (!val || !m) continue;
+        if ((m === 1 && val % 2 === 0) || (m === 2 && val % 2 === 1)) mark(r, c);
+      }
+    }
+  }
+
+  return bad;
+}
+
+function isPeer(r1, c1, r2, c2) {
+  if (r1 === r2 && c1 === c2) return false;
+  if (r1 === r2 || c1 === c2) return true;
+  const v = curVariant();
+  const p = curPuzzle();
+  if (v.id === "mini6") {
+    return Math.floor(r1 / 2) === Math.floor(r2 / 2) && Math.floor(c1 / 3) === Math.floor(c2 / 3);
+  }
+  if (v.id === "jigsaw" && p.regions) {
+    return p.regions[r1][c1] === p.regions[r2][c2];
+  }
+  if (Math.floor(r1 / 3) === Math.floor(r2 / 3) && Math.floor(c1 / 3) === Math.floor(c2 / 3)) return true;
+  if (v.id === "diagonal") {
+    if (r1 === c1 && r2 === c2) return true;
+    if (r1 + c1 === 8 && r2 + c2 === 8) return true;
+  }
+  if (v.id === "windoku") {
+    for (const wr of [1, 5]) {
+      for (const wc of [1, 5]) {
+        if (r1 >= wr && r1 < wr + 3 && c1 >= wc && c1 < wc + 3 &&
+            r2 >= wr && r2 < wr + 3 && c2 >= wc && c2 < wc + 3) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function isKnightPeer(r1, c1, r2, c2) {
+  const dr = Math.abs(r1 - r2), dc = Math.abs(c1 - c2);
+  return (dr === 1 && dc === 2) || (dr === 2 && dc === 1);
+}
+
+// ---------- Rendering ----------
+function renderSidebar() {
+  const list = el("variantList");
+  list.innerHTML = "";
+  let totalSolved = 0;
+  SUDOKU_DATA.variants.forEach((v, idx) => {
+    const solvedCnt = v.puzzles.filter(p => store.records[p.id] && store.records[p.id].solved).length;
+    totalSolved += solvedCnt;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "v-btn" + (idx === curVariantIdx ? " active" : "");
+    btn.innerHTML = `
+      <span class="v-left">
+        <span class="v-icon">${VARIANT_ICONS[v.id] || "#"}</span>
+        <span>
+          <div class="v-name">${v.name}</div>
+          <div class="v-en">${v.en}</div>
+        </span>
+      </span>
+      <span class="v-count ${solvedCnt === 10 ? "done" : ""}">${solvedCnt}/10</span>
+    `;
+    btn.onclick = () => {
+      curVariantIdx = idx;
+      curLevelIdx = 0;
+      loadPuzzleState();
+    };
+    list.appendChild(btn);
+  });
+  el("overallProgress").textContent = `已通 ${totalSolved} / 120`;
+}
+
+function renderLevels() {
+  const v = curVariant();
+  const strip = el("levelStrip");
+  strip.innerHTML = "";
+  v.puzzles.forEach((p, idx) => {
+    const isSolved = !!(store.records[p.id] && store.records[p.id].solved);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lvl-btn" + (idx === curLevelIdx ? " active" : "") + (isSolved ? " solved" : "");
+    btn.innerHTML = `<span>${isSolved ? "✓ " : ""}${String(idx + 1).padStart(2,"0")}</span><span class="lvl-diff">${p.diff}</span>`;
+    btn.onclick = () => {
+      curLevelIdx = idx;
+      loadPuzzleState();
+    };
+    strip.appendChild(btn);
+  });
+  el("ruleText").innerHTML = `<strong>${v.name}：</strong>${v.rule}`;
+  const p = curPuzzle();
+  el("clueBadge").textContent = `第 ${p.level} 题 · ${p.diff} · 提示 ${p.clues}`;
+}
+
+function renderBoard() {
+  const v = curVariant();
+  const p = curPuzzle();
+  const n = v.size;
+  const grid = el("boardGrid");
+  grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+  grid.innerHTML = "";
+
+  const conflicts = computeConflicts();
+  const selVal = board[selected.r][selected.c];
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const jigsawTints = isDark ? JIGSAW_TINTS_DARK : JIGSAW_TINTS_LIGHT;
+  let filled = 0;
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      const given = p.puzzle[r][c] !== 0;
+      const val = board[r][c];
+      if (val) filled++;
+      if (given) cell.classList.add("given");
+
+      // Variant base tint
+      if (v.id === "diagonal" && (r === c || r + c === 8)) cell.classList.add("diag-tint");
+      if (v.id === "windoku" && ((r >= 1 && r <= 3) || (r >= 5 && r <= 7)) && ((c >= 1 && c <= 3) || (c >= 5 && c <= 7))) {
+        cell.classList.add("win-tint");
+      }
+      if (v.id === "jigsaw" && p.regions) {
+        cell.style.backgroundColor = jigsawTints[p.regions[r][c] % jigsawTints.length];
+      }
+
+      // Highlighting
+      if (r === selected.r && c === selected.c) {
+        cell.classList.add("selected");
+      } else if (selVal && val === selVal) {
+        cell.classList.add("same");
+      } else if (v.id === "antiknight" && isKnightPeer(selected.r, selected.c, r, c)) {
+        cell.classList.add("knight-peer");
+      } else if (isPeer(selected.r, selected.c, r, c)) {
+        cell.classList.add("peer");
+      }
+
+      if (conflicts.has(`${r},${c}`)) cell.classList.add("conflict");
+
+      // Thick borders for boxes
+      if (v.id === "mini6") {
+        if (c === 2) cell.style.borderRight = "2.5px solid var(--grid-thick)";
+        if (r === 1 || r === 3) cell.style.borderBottom = "2.5px solid var(--grid-thick)";
+        if (c === 5) cell.style.borderRight = "none";
+        if (r === 5) cell.style.borderBottom = "none";
+      } else if (v.id === "jigsaw" && p.regions) {
+        if (c < 8 && p.regions[r][c] !== p.regions[r][c + 1]) cell.style.borderRight = "3px solid var(--grid-thick)";
+        if (r < 8 && p.regions[r][c] !== p.regions[r + 1][c]) cell.style.borderBottom = "3px solid var(--grid-thick)";
+        if (c === 8) cell.style.borderRight = "none";
+        if (r === 8) cell.style.borderBottom = "none";
+      } else {
+        if (c === 2 || c === 5) cell.style.borderRight = "2.5px solid var(--grid-thick)";
+        if (r === 2 || r === 5) cell.style.borderBottom = "2.5px solid var(--grid-thick)";
+        if (c === 8) cell.style.borderRight = "none";
+        if (r === 8) cell.style.borderBottom = "none";
+      }
+
+      // Value or Notes
+      if (val) {
+        const sp = document.createElement("span");
+        sp.className = "val";
+        sp.textContent = val;
+        cell.appendChild(sp);
+      } else if (notes[r][c] && notes[r][c].length > 0) {
+        const ng = document.createElement("div");
+        ng.className = "notes-grid" + (n === 6 ? " mini" : "");
+        for (let d = 1; d <= n; d++) {
+          const s = document.createElement("span");
+          if (notes[r][c].includes(d)) {
+            s.textContent = d;
+            if (selVal === d) s.classList.add("hl-note");
+          }
+          ng.appendChild(s);
+        }
+        cell.appendChild(ng);
+      }
+
+      cell.addEventListener("click", () => {
+        selected = { r, c };
+        renderBoard();
+      });
+      grid.appendChild(cell);
+    }
+  }
+
+  el("conflictVal").textContent = conflicts.size;
+  el("conflictVal").style.color = conflicts.size > 0 ? "var(--err)" : "var(--ink)";
+  el("filledVal").textContent = `${filled}/${n * n}`;
+  el("timerVal").textContent = formatTime(elapsed);
+}
+
+function renderOverlays() {
+  const v = curVariant();
+  const p = curPuzzle();
+  const n = v.size;
+  const under = el("svgUnderlay");
+  const over = el("svgOverlay");
+  const size = n * 100;
+  under.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  over.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  under.innerHTML = "";
+  over.innerHTML = "";
+
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+  if (v.id === "diagonal") {
+    const stroke = isDark ? "rgba(116,143,252,0.42)" : "rgba(59,91,219,0.28)";
+    under.innerHTML = `
+      <line x1="0" y1="0" x2="${size}" y2="${size}" stroke="${stroke}" stroke-width="5" stroke-dasharray="16 12"/>
+      <line x1="${size}" y1="0" x2="0" y2="${size}" stroke="${stroke}" stroke-width="5" stroke-dasharray="16 12"/>
+    `;
+  }
+
+  if (v.id === "oddeven" && p.parity) {
+    let s = "";
+    const oddFill = isDark ? "rgba(116,143,252,0.19)" : "rgba(59,91,219,0.13)";
+    const evenFill = isDark ? "rgba(45,212,191,0.17)" : "rgba(15,118,110,0.12)";
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const m = p.parity[r][c];
+        const cx = c * 100 + 50, cy = r * 100 + 50;
+        if (m === 1) {
+          s += `<circle cx="${cx}" cy="${cy}" r="36" fill="${oddFill}"/>`;
+        } else if (m === 2) {
+          s += `<rect x="${c*100+15}" y="${r*100+15}" width="70" height="70" rx="10" fill="${evenFill}"/>`;
+        }
+      }
+    }
+    under.innerHTML = s;
+  }
+
+  if (v.id === "thermo" && p.thermos) {
+    const col = isDark ? "#3c4a60" : "#d0d7e2";
+    const bulb = isDark ? "#4c5c75" : "#bcc6d4";
+    let s = "";
+    for (const path of p.thermos) {
+      if (path.length < 2) continue;
+      const pts = path.map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`).join(" ");
+      s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const [br, bc] = path[0];
+      s += `<circle cx="${bc*100+50}" cy="${br*100+50}" r="35" fill="${bulb}"/>`;
+    }
+    under.innerHTML = s;
+  }
+
+  if (v.id === "arrow" && p.arrows) {
+    const col = isDark ? "#8ea0b8" : "#64748b";
+    let s = "";
+    for (const ar of p.arrows) {
+      const [hr, hc] = ar.head;
+      const hcx = hc * 100 + 50, hcy = hr * 100 + 50;
+      const fullPts = [[hr, hc], ...ar.shaft];
+      const pts = fullPts.map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`).join(" ");
+      s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
+      s += `<circle cx="${hcx}" cy="${hcy}" r="37" fill="none" stroke="${col}" stroke-width="5" opacity="0.82"/>`;
+      // Arrowhead at last segment
+      if (fullPts.length >= 2) {
+        const [pr, pc] = fullPts[fullPts.length - 2];
+        const [er, ec] = fullPts[fullPts.length - 1];
+        const x1 = pc * 100 + 50, y1 = pr * 100 + 50;
+        const x2 = ec * 100 + 50, y2 = er * 100 + 50;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const L = 16;
+        const ax1 = x2 - L * Math.cos(ang - 0.55), ay1 = y2 - L * Math.sin(ang - 0.55);
+        const ax2 = x2 - L * Math.cos(ang + 0.55), ay2 = y2 - L * Math.sin(ang + 0.55);
+        s += `<polyline points="${ax1.toFixed(1)},${ay1.toFixed(1)} ${x2},${y2} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+      }
+    }
+    over.innerHTML = s;
+  }
+
+  if (v.id === "killer" && p.cages) {
+    const stroke = isDark ? "rgba(203,213,225,0.68)" : "rgba(51,65,85,0.65)";
+    const textCol = isDark ? "#f1f5f9" : "#1e293b";
+    const bgCol = isDark ? "rgba(24,32,44,0.92)" : "rgba(255,255,255,0.92)";
+    const pad = 8;
+    let s = "";
+    for (const cage of p.cages) {
+      const set = new Set(cage.cells.map(([r, c]) => `${r},${c}`));
+      for (const [r, c] of cage.cells) {
+        const x = c * 100, y = r * 100;
+        if (!set.has(`${r-1},${c}`)) s += `<line x1="${x+pad}" y1="${y+pad}" x2="${x+100-pad}" y2="${y+pad}" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+        if (!set.has(`${r+1},${c}`)) s += `<line x1="${x+pad}" y1="${y+100-pad}" x2="${x+100-pad}" y2="${y+100-pad}" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+        if (!set.has(`${r},${c-1}`)) s += `<line x1="${x+pad}" y1="${y+pad}" x2="${x+pad}" y2="${y+100-pad}" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+        if (!set.has(`${r},${c+1}`)) s += `<line x1="${x+100-pad}" y1="${y+pad}" x2="${x+100-pad}" y2="${y+100-pad}" stroke="${stroke}" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+      }
+      // Top-left cell for sum label
+      const sorted = cage.cells.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const [lr, lc] = sorted[0];
+      const lx = lc * 100 + 7, ly = lr * 100 + 4;
+      s += `<rect x="${lx}" y="${ly}" width="${cage.sum >= 10 ? 34 : 24}" height="24" rx="4" fill="${bgCol}"/>`;
+      s += `<text x="${lx + (cage.sum >= 10 ? 17 : 12)}" y="${ly + 18}" text-anchor="middle" font-size="20" font-weight="700" fill="${textCol}" font-family="sans-serif">${cage.sum}</text>`;
+    }
+    over.innerHTML = s;
+  }
+
+  if (v.id === "kropki" && p.dots) {
+    let s = "";
+    const stroke = isDark ? "#e2e8f0" : "#1e293b";
+    for (const d of p.dots) {
+      const mx = ((d.a[1] + d.b[1]) / 2) * 100 + 50;
+      const my = ((d.a[0] + d.b[0]) / 2) * 100 + 50;
+      if (d.type === "black") {
+        s += `<circle cx="${mx}" cy="${my}" r="11" fill="${stroke}" stroke="${isDark ? "#0f141c" : "#ffffff"}" stroke-width="2.5"/>`;
+      } else {
+        s += `<circle cx="${mx}" cy="${my}" r="11" fill="${isDark ? "#18202c" : "#ffffff"}" stroke="${stroke}" stroke-width="3.5"/>`;
+      }
+    }
+    over.innerHTML = s;
+  }
+
+  if (v.id === "gt" && p.gt) {
+    const bgCol = isDark ? "#18202c" : "#ffffff";
+    const stroke = isDark ? "#94a3b8" : "#334155";
+    let s = "";
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 8; c++) {
+        const ch = p.gt.h[r][c];
+        if (!ch) continue;
+        const x = (c + 1) * 100, y = r * 100 + 50;
+        s += `<circle cx="${x}" cy="${y}" r="14" fill="${bgCol}"/>`;
+        s += `<text x="${x}" y="${y + 8}" text-anchor="middle" font-size="24" font-weight="800" fill="${stroke}" font-family="sans-serif">${ch}</text>`;
+      }
+    }
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 9; c++) {
+        const ch = p.gt.v[r][c];
+        if (!ch) continue;
+        const x = c * 100 + 50, y = (r + 1) * 100;
+        s += `<circle cx="${x}" cy="${y}" r="14" fill="${bgCol}"/>`;
+        s += `<text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="800" fill="${stroke}" font-family="sans-serif">${ch === "^" ? "∧" : "∨"}</text>`;
+      }
+    }
+    over.innerHTML = s;
+  }
+}
+
+function renderNumpad() {
+  const n = curVariant().size;
+  const pad = el("numpad");
+  pad.className = "numpad" + (n === 6 ? " mini" : "");
+  pad.innerHTML = "";
+  const counts = Array(n + 1).fill(0);
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++) if (board[r][c]) counts[board[r][c]]++;
+
+  for (let d = 1; d <= n; d++) {
+    const rem = n - counts[d];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "num-btn" + (rem <= 0 ? " done" : "");
+    btn.innerHTML = `<span>${d}</span><span class="num-rem">${rem > 0 ? "剩" + rem : "满"}</span>`;
+    btn.onclick = () => inputDigit(d);
+    pad.appendChild(btn);
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderLevels();
+  renderBoard();
+  renderOverlays();
+  renderNumpad();
+  el("noteBtn").classList.toggle("active", noteMode);
+}
+
+// ---------- Actions ----------
+function pushHistory() {
+  history.push({ board: cloneGrid(board), notes: cloneNotes(notes) });
+  if (history.length > 80) history.shift();
+}
+
+function inputDigit(d) {
+  if (paused || solvedThisSession) return;
+  const p = curPuzzle();
+  const n = curVariant().size;
+  if (d < 1 || d > n) return;
+  const { r, c } = selected;
+  if (p.puzzle[r][c] !== 0) {
+    showToast("提示格不可修改");
+    return;
+  }
+  pushHistory();
+  if (noteMode) {
+    const arr = notes[r][c];
+    const idx = arr.indexOf(d);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(d);
+    arr.sort((a, b) => a - b);
+  } else {
+    board[r][c] = board[r][c] === d ? 0 : d;
+    notes[r][c] = [];
+    // Auto-clear matching notes in peers
+    if (board[r][c] !== 0) {
+      for (let rr = 0; rr < n; rr++) {
+        for (let cc = 0; cc < n; cc++) {
+          if (isPeer(r, c, rr, cc)) {
+            const ni = notes[rr][cc].indexOf(d);
+            if (ni >= 0) notes[rr][cc].splice(ni, 1);
+          }
+        }
+      }
+    }
+  }
+  persistCurrent(false);
+  renderBoard();
+  renderNumpad();
+  checkWin();
+}
+
+function eraseCell() {
+  if (paused || solvedThisSession) return;
+  const p = curPuzzle();
+  const { r, c } = selected;
+  if (p.puzzle[r][c] !== 0) return;
+  if (board[r][c] === 0 && notes[r][c].length === 0) return;
+  pushHistory();
+  board[r][c] = 0;
+  notes[r][c] = [];
+  persistCurrent(false);
+  renderBoard();
+  renderNumpad();
+}
+
+function undoMove() {
+  if (paused || history.length === 0) return;
+  const prev = history.pop();
+  board = prev.board;
+  notes = prev.notes;
+  persistCurrent(false);
+  renderBoard();
+  renderNumpad();
+}
+
+function giveHint() {
+  if (paused || solvedThisSession) return;
+  const p = curPuzzle();
+  const n = curVariant().size;
+  const { r, c } = selected;
+  let target = null;
+  if (p.puzzle[r][c] === 0 && board[r][c] !== p.solution[r][c]) {
+    target = [r, c];
+  } else {
+    const empties = [];
+    for (let rr = 0; rr < n; rr++)
+      for (let cc = 0; cc < n; cc++)
+        if (board[rr][cc] !== p.solution[rr][cc]) empties.push([rr, cc]);
+    if (empties.length === 0) return;
+    target = empties[Math.floor(Math.random() * empties.length)];
+  }
+  const [tr, tc] = target;
+  pushHistory();
+  selected = { r: tr, c: tc };
+  board[tr][tc] = p.solution[tr][tc];
+  notes[tr][tc] = [];
+  persistCurrent(false);
+  renderBoard();
+  renderNumpad();
+  const cellEl = document.querySelector(`.cell[data-r="${tr}"][data-c="${tc}"]`);
+  if (cellEl) cellEl.classList.add("hint-flash");
+  showToast(`已提示 (${tr + 1}, ${tc + 1}) = ${board[tr][tc]}`);
+  checkWin();
+}
+
+function checkAnswers() {
+  const p = curPuzzle();
+  const n = curVariant().size;
+  let wrong = 0, empty = 0;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (!board[r][c]) empty++;
+      else if (board[r][c] !== p.solution[r][c]) wrong++;
+    }
+  }
+  if (wrong > 0) showToast(`当前有 ${wrong} 格与标准答案不同`);
+  else if (empty > 0) showToast(`目前全对！还剩 ${empty} 格`);
+  else checkWin();
+}
+
+function checkWin() {
+  const p = curPuzzle();
+  const n = curVariant().size;
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++)
+      if (!board[r][c]) return;
+  const conflicts = computeConflicts();
+  if (conflicts.size > 0) return;
+  solvedThisSession = true;
+  persistCurrent(true);
+  renderSidebar();
+  renderLevels();
+  const v = curVariant();
+  const solvedCnt = v.puzzles.filter(x => store.records[x.id] && store.records[x.id].solved).length;
+  el("winTitle").textContent = `${v.name} · 第 ${p.level} 题通关！`;
+  el("winSub").textContent = `难度「${p.diff}」已顺利完成。`;
+  el("winTime").textContent = formatTime(elapsed);
+  el("winProgress").textContent = `${solvedCnt} / 10`;
+  el("winNext").textContent = curLevelIdx < 9 ? "下一关 →" : (curVariantIdx < SUDOKU_DATA.variants.length - 1 ? "下一种玩法 →" : "回到第 1 题");
+  el("winModal").classList.add("show");
+}
+
+// ---------- Wiring ----------
+el("themeBtn").onclick = () => applyTheme(store.theme === "dark" ? "light" : "dark");
+el("pauseBtn").onclick = () => {
+  paused = !paused;
+  el("pauseVeil").classList.toggle("show", paused);
+  el("pauseBtn").textContent = paused ? "▶ 继续" : "⏸ 暂停";
+};
+el("resumeBtn").onclick = () => {
+  paused = false;
+  el("pauseVeil").classList.remove("show");
+  el("pauseBtn").textContent = "⏸ 暂停";
+};
+el("noteBtn").onclick = () => {
+  noteMode = !noteMode;
+  el("noteBtn").classList.toggle("active", noteMode);
+  showToast(noteMode ? "笔记模式已开启" : "已切回填数模式");
+};
+el("undoBtn").onclick = undoMove;
+el("eraseBtn").onclick = eraseCell;
+el("hintBtn").onclick = giveHint;
+el("checkBtn").onclick = checkAnswers;
+el("resetBtn").onclick = () => el("resetConfirm").classList.toggle("show");
+el("resetCancel").onclick = () => el("resetConfirm").classList.remove("show");
+el("resetYes").onclick = () => {
+  const p = curPuzzle();
+  board = cloneGrid(p.puzzle);
+  notes = emptyNotes(curVariant().size);
+  history = [];
+  elapsed = 0;
+  solvedThisSession = false;
+  el("resetConfirm").classList.remove("show");
+  persistCurrent(false);
+  renderAll();
+  showToast("本关已重置");
+};
+el("winClose").onclick = () => el("winModal").classList.remove("show");
+el("winNext").onclick = () => {
+  el("winModal").classList.remove("show");
+  if (curLevelIdx < 9) {
+    curLevelIdx++;
+  } else if (curVariantIdx < SUDOKU_DATA.variants.length - 1) {
+    curVariantIdx++;
+    curLevelIdx = 0;
+  } else {
+    curVariantIdx = 0;
+    curLevelIdx = 0;
+  }
+  loadPuzzleState();
+};
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = curVariant().size;
+  const k = e.key;
+  if (k === "ArrowUp" || k === "w" || k === "W") { selected.r = (selected.r + n - 1) % n; renderBoard(); e.preventDefault(); }
+  else if (k === "ArrowDown" || k === "s" || k === "S") { selected.r = (selected.r + 1) % n; renderBoard(); e.preventDefault(); }
+  else if (k === "ArrowLeft" || k === "a" || k === "A") { selected.c = (selected.c + n - 1) % n; renderBoard(); e.preventDefault(); }
+  else if (k === "ArrowRight" || k === "d" || k === "D") { selected.c = (selected.c + 1) % n; renderBoard(); e.preventDefault(); }
+  else if (k >= "1" && k <= String(n)) { inputDigit(Number(k)); e.preventDefault(); }
+  else if (k === "Backspace" || k === "Delete" || k === "0") { eraseCell(); e.preventDefault(); }
+  else if (k === "n" || k === "N") { noteMode = !noteMode; el("noteBtn").classList.toggle("active", noteMode); showToast(noteMode ? "笔记模式已开启" : "已切回填数模式"); }
+  else if (k === "z" || k === "Z") { undoMove(); }
+  else if (k === "h" || k === "H") { giveHint(); }
+  else if (k === "p" || k === "P") { el("pauseBtn").click(); }
+});
+
+// Init
+applyTheme(store.theme || "light");
+loadPuzzleState();
+</script>
+</body>
+</html>
