@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>屋顶风筝邮局 · Rooftop Kite Post</title>
+<style>
+  :root {
+    --ink: #243447;
+    --cream: rgba(255, 250, 240, 0.9);
+    --terracotta: #d96b43;
+    --terracotta-dark: #b64e2a;
+    --sea: #1f5f8b;
+    --gold: #f0a830;
+    --mint: #2c9c7a;
+    --shadow: 0 8px 24px rgba(28, 48, 72, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #8ecae6;
+    color: var(--ink);
+    user-select: none;
+    touch-action: none;
+  }
+  #game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Floating Top HUD */
+  .hud-top {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: var(--cream);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kite-ico {
+    width: 22px; height: 22px;
+    background: var(--terracotta);
+    transform: rotate(45deg);
+    border-radius: 3px;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(182,78,42,0.35);
+    flex-shrink: 0;
+  }
+  .stage-name { font-size: 14.5px; font-weight: 800; line-height: 1.15; }
+  .stage-sub { font-size: 11.5px; color: #5b6d82; margin-top: 1px; }
+
+  .wind-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sea);
+    padding-left: 10px;
+    border-left: 1px solid rgba(36,52,71,0.12);
+    font-variant-numeric: tabular-nums;
+  }
+  .wind-arrow {
+    display: inline-block;
+    font-size: 15px;
+    transition: transform 0.25s ease;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.75);
+    background: var(--cream);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.08s, background 0.15s;
+  }
+  .btn:hover { background: #fff; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  /* Bottom Control Bar */
+  .hud-bottom {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .hint-pill {
+    background: rgba(36, 52, 71, 0.78);
+    color: #fffaf0;
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 6px 18px rgba(20,30,44,0.2);
+  }
+  .hint-pill kbd {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 5px;
+    padding: 0 5px;
+    margin: 0 2px;
+    font-size: 11px;
+    font-family: inherit;
+  }
+  .touch-pad {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .ctrl-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .ctrl-btn:active { transform: scale(0.95); filter: brightness(0.95); }
+  .ctrl-pull { background: #2c7da0; }
+  .ctrl-dive { background: #e07a5f; }
+  .ctrl-drop { background: var(--gold); color: #3a2600; }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 42, 66, 0.34);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 40;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    width: min(100%, 440px);
+    background: #fffaf2;
+    border: 2px solid #f2e4cf;
+    border-radius: 24px;
+    padding: 26px 24px 22px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(18, 36, 58, 0.28);
+  }
+  .panel-emoji { font-size: 40px; margin-bottom: 6px; }
+  .panel h1 { font-size: 24px; color: var(--terracotta-dark); margin-bottom: 6px; }
+  .panel h2 { font-size: 21px; color: var(--ink); margin-bottom: 6px; }
+  .panel p { font-size: 13.5px; color: #5b6d82; line-height: 1.55; margin-bottom: 16px; }
+  .stars { font-size: 28px; letter-spacing: 6px; margin-bottom: 10px; }
+  .star-on { color: #f0a830; }
+  .star-off { color: #dcd6ca; }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: #f5ede0;
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+  .stat-k { font-size: 11px; color: #7a6a58; font-weight: 700; }
+  .stat-v { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .primary-btn {
+    border: none;
+    background: var(--terracotta);
+    color: #fff;
+    border-radius: 13px;
+    padding: 11px 22px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(217, 107, 67, 0.35);
+    transition: transform 0.08s, background 0.15s;
+  }
+  .primary-btn:hover { background: var(--terracotta-dark); transform: translateY(-1px); }
+  .secondary-btn {
+    border: 1px solid #dfd3c0;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .panel-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .stage-item {
+    border: 1.5px solid #e6dac6;
+    background: #fff;
+    border-radius: 12px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.08s;
+  }
+  .stage-item:hover { border-color: var(--terracotta); transform: translateY(-1px); }
+  .stage-item.active { border-color: var(--terracotta); background: #fff3eb; }
+  .si-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; }
+  .si-sub { font-size: 11px; color: #718096; margin-top: 2px; }
+  .si-stars { font-size: 11.5px; color: var(--gold); }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(36, 52, 71, 0.88);
+    color: #fffaf0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 35;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 680px) {
+    .hud-top { top: 10px; left: 10px; right: 10px; }
+    .hud-card { padding: 6px 10px; gap: 8px; }
+    .wind-pill { display: none; }
+    .hint-pill { display: none; }
+    .hud-bottom { justify-content: center; bottom: 12px; }
+    .ctrl-btn { padding: 12px 18px; }
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div class="hud-top">
+  <div class="hud-card">
+    <div class="title-badge">
+      <div class="kite-ico"></div>
+      <div>
+        <div class="stage-name" id="stageName">第 1 关 · 晴空首航</div>
+        <div class="stage-sub" id="stageSub">收件人：街角面包店 · 暖牛角包</div>
+      </div>
+    </div>
+    <div class="wind-pill" title="当前海风">
+      <span class="wind-arrow" id="windArrow">➝</span>
+      <span id="windText">微风 3 节</span>
+    </div>
+  </div>
+  <div class="hud-actions">
+    <button class="btn" id="stageBtn" type="button">🗺 选关</button>
+    <button class="btn" id="resetBtn" type="button">↻ 重飞</button>
+    <button class="btn" id="muteBtn" type="button">🔊 音效</button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="hint-pill">
+    <kbd>空格</kbd>/<kbd>↑</kbd> 拉线抬升 · <kbd>↓</kbd> 俯冲加速 · <kbd>←</kbd><kbd>→</kbd> 微调 · <kbd>F</kbd> 投递包裹
+  </div>
+  <div class="touch-pad">
+    <button class="ctrl-btn ctrl-pull" id="pullBtn" type="button">▲ 拉线抬升</button>
+    <button class="ctrl-btn ctrl-dive" id="diveBtn" type="button">▼ 俯冲甩鸥</button>
+    <button class="ctrl-btn ctrl-drop" id="dropBtn" type="button">✉ 投递</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Welcome Modal -->
+<div class="overlay show" id="introModal">
+  <div class="panel">
+    <div class="panel-emoji">🪁</div>
+    <h1>屋顶风筝邮局</h1>
+    <p>守着海边小城最高的那块红瓦屋顶，用竹骨风筝把信件和点心送进每座阳台花盆。借着烟囱热气流飘升，压低俯冲甩开嘴馋海鸥——哪怕掉下来，信件也会折成纸飞机滑回你手里。</p>
+    <div class="panel-btns">
+      <button class="primary-btn" id="startBtn" type="button">放飞第一封信</button>
+      <button class="secondary-btn" id="introStageBtn" type="button">选择关卡</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stage Select Modal -->
+<div class="overlay" id="stageModal">
+  <div class="panel">
+    <h2>选择投递航线</h2>
+    <p id="totalStarsText">已收集 0 / 18 颗邮戳星</p>
+    <div class="stage-grid" id="stageGrid"></div>
+    <div class="panel-btns">
+      <button class="secondary-btn" id="stageCloseBtn" type="button">返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delivery Complete Modal -->
+<div class="overlay" id="winModal">
+  <div class="panel">
+    <div class="panel-emoji">🔔</div>
+    <h2 id="winTitle">准点送达！</h2>
+    <div class="stars" id="winStars"></div>
+    <p id="winDesc"></p>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-k">飞行用时</div>
+        <div class="stat-v" id="winTime">0.0s</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">包裹状态</div>
+        <div class="stat-v" id="winParcel">完好无损</div>
+      </div>
+    </div>
+    <div class="panel-btns">
+      <button class="secondary-btn" id="winRetryBtn" type="button">再飞一次</button>
+      <button class="primary-btn" id="winNextBtn" type="button">下一航线 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  // Logical coordinate space (1280 x 720 scaled cleanly to viewport)
+  const W = 1280, H = 720;
+  const SEA_Y = 640;
+  const POST_X = 112, POST_Y = 420; // Rooftop postmaster origin
+
+  // ---------- Audio (Web Audio synthesis) ----------
+  let audioCtx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, dur = 0.16, type = "sine", gainVal = 0.08, slideTo = null) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function sfxLaunch() { playTone(320, 0.22, "triangle", 0.09, 640); }
+  function sfxDrop() { playTone(560, 0.18, "sine", 0.08, 340); }
+  function sfxGull() { playTone(920, 0.14, "sawtooth", 0.035, 620); setTimeout(() => playTone(880, 0.12, "sawtooth", 0.03, 560), 90); }
+  function sfxCloth() { playTone(220, 0.12, "triangle", 0.06, 140); }
+  function sfxFold() { playTone(440, 0.2, "triangle", 0.06, 260); }
+  function sfxBell() {
+    playTone(784, 0.55, "sine", 0.11);
+    setTimeout(() => playTone(1046.5, 0.7, "sine", 0.10), 90);
+    setTimeout(() => playTone(1318.5, 0.85, "sine", 0.08), 180);
+  }
+
+  // ---------- Stage Definitions (6 coastal routes) ----------
+  const STAGES = [
+    {
+      name: "晴空首航",
+      recipient: "街角面包店",
+      parcel: "暖牛角包",
+      parcelColor: "#f3d5a5",
+      kiteColor: "#e76f51",
+      kiteAccent: "#f4a261",
+      wind: { x: 46, y: -4 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 250, w: 145, y: 510, wall: "#fdf8ef", roof: "#e07a5f", chimney: 315 },
+        { x: 495, w: 160, y: 480, wall: "#f8f1e5", roof: "#cf623d", chimney: 575 },
+        { x: 760, w: 150, y: 520, wall: "#fff6ea", roof: "#d96b43" },
+        { x: 960, w: 170, y: 455, wall: "#fef4e6", roof: "#c95b38" }
+      ],
+      thermals: [
+        { x: 315, w: 92, top: 185, bottom: 510, strength: 225 },
+        { x: 575, w: 96, top: 160, bottom: 480, strength: 215 }
+      ],
+      gusts: [],
+      lines: [],
+      gulls: [],
+      target: { x: 1045, y: 446, w: 108, label: "面包店阳台" },
+      parTime: 9.5
+    },
+    {
+      name: "白墙暖风",
+      recipient: "柑橘画廊",
+      parcel: "海盐曲奇",
+      parcelColor: "#f7c873",
+      kiteColor: "#2a9d8f",
+      kiteAccent: "#e9c46a",
+      wind: { x: 52, y: -2 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 230, w: 135, y: 525, wall: "#fff8ee", roof: "#d96b43", chimney: 295 },
+        { x: 430, w: 130, y: 440, wall: "#fdf2e3", roof: "#c85a38" },
+        { x: 635, w: 150, y: 505, wall: "#fff7ec", roof: "#e07a5f", chimney: 705 },
+        { x: 870, w: 130, y: 470, wall: "#f9efe2", roof: "#d96b43" },
+        { x: 1045, w: 150, y: 390, wall: "#fff8ef", roof: "#be5030" }
+      ],
+      thermals: [
+        { x: 295, w: 88, top: 140, bottom: 525, strength: 240 },
+        { x: 705, w: 95, top: 120, bottom: 505, strength: 255 }
+      ],
+      gusts: [],
+      lines: [
+        { x1: 350, y1: 448, x2: 440, y2: 448 },
+        { x1: 775, y1: 472, x2: 885, y2: 472 }
+      ],
+      gulls: [],
+      target: { x: 1120, y: 381, w: 104, label: "画廊露台" },
+      parTime: 11
+    },
+    {
+      name: "海鸥小径",
+      recipient: "钟楼修表匠",
+      parcel: "黄铜信封",
+      parcelColor: "#f2cc8f",
+      kiteColor: "#457b9d",
+      kiteAccent: "#a8dadc",
+      wind: { x: 56, y: 2 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 245, w: 145, y: 515, wall: "#fdf6ec", roof: "#d96b43", chimney: 315 },
+        { x: 500, w: 135, y: 410, wall: "#f7ecdc", roof: "#b8502f", kind: "clock" },
+        { x: 720, w: 155, y: 515, wall: "#fff7ec", roof: "#e07a5f", chimney: 795 },
+        { x: 980, w: 165, y: 365, wall: "#fff8f0", roof: "#c95b38" }
+      ],
+      thermals: [
+        { x: 315, w: 90, top: 130, bottom: 515, strength: 250 },
+        { x: 795, w: 95, top: 110, bottom: 515, strength: 270 }
+      ],
+      gusts: [],
+      lines: [
+        { x1: 625, y1: 425, x2: 735, y2: 425 }
+      ],
+      gulls: [
+        { x: 640, y: 245, baseX: 640, baseY: 245, rangeX: 110, speed: 1.5, phase: 0 }
+      ],
+      target: { x: 1062, y: 356, w: 100, label: "钟楼窗口" },
+      parTime: 12
+    },
+    {
+      name: "巷风穿梭",
+      recipient: "蓝窗书屋",
+      parcel: "蜡封诗集",
+      parcelColor: "#f4a261",
+      kiteColor: "#e63946",
+      kiteAccent: "#f1faee",
+      wind: { x: 58, y: 0 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 260, w: 130, y: 500, wall: "#fff8ee", roof: "#d96b43", chimney: 325 },
+        { x: 470, w: 140, y: 350, wall: "#fdf2e3", roof: "#c85a38" },
+        { x: 690, w: 145, y: 510, wall: "#fff7ec", roof: "#e07a5f", chimney: 762 },
+        { x: 960, w: 165, y: 430, wall: "#fff8ef", roof: "#b64e2a" }
+      ],
+      thermals: [
+        { x: 325, w: 92, top: 130, bottom: 500, strength: 245 },
+        { x: 762, w: 96, top: 130, bottom: 510, strength: 255 }
+      ],
+      gusts: [
+        { x: 420, y: 175, w: 220, h: 120, vx: 110, vy: -35 },
+        { x: 800, y: 240, w: 180, h: 115, vx: 95, vy: 28 }
+      ],
+      lines: [
+        { x1: 380, y1: 390, x2: 478, y2: 390 },
+        { x1: 602, y1: 365, x2: 702, y2: 365 }
+      ],
+      gulls: [
+        { x: 860, y: 200, baseX: 860, baseY: 200, rangeX: 95, speed: 1.9, phase: 1.2 }
+      ],
+      target: { x: 1042, y: 421, w: 98, label: "书屋阳台" },
+      parTime: 12.5
+    },
+    {
+      name: "双塔寄送",
+      recipient: "屋顶天台花店",
+      parcel: "洋甘菊花束",
+      parcelColor: "#b7e4c7",
+      kiteColor: "#8338ec",
+      kiteAccent: "#ffbe0b",
+      wind: { x: 60, y: 4 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 240, w: 130, y: 525, wall: "#fff8ee", roof: "#d96b43", chimney: 305 },
+        { x: 445, w: 115, y: 315, wall: "#f7ecdc", roof: "#b8502f", kind: "clock" },
+        { x: 635, w: 145, y: 530, wall: "#fff7ec", roof: "#e07a5f", chimney: 708 },
+        { x: 850, w: 120, y: 345, wall: "#fdf2e3", roof: "#c85a38" },
+        { x: 1045, w: 155, y: 305, wall: "#fff8f0", roof: "#be5030" }
+      ],
+      thermals: [
+        { x: 305, w: 92, top: 100, bottom: 525, strength: 270 },
+        { x: 708, w: 96, top: 95, bottom: 530, strength: 285 }
+      ],
+      gusts: [
+        { x: 520, y: 120, w: 200, h: 110, vx: 105, vy: 15 }
+      ],
+      lines: [
+        { x1: 552, y1: 350, x2: 648, y2: 350 },
+        { x1: 960, y1: 325, x2: 1055, y2: 325 }
+      ],
+      gulls: [
+        { x: 575, y: 225, baseX: 575, baseY: 225, rangeX: 90, speed: 2.0, phase: 0.4 },
+        { x: 925, y: 185, baseX: 925, baseY: 185, rangeX: 85, speed: 2.2, phase: 2.4 }
+      ],
+      target: { x: 1122, y: 296, w: 96, label: "天台花架" },
+      parTime: 13.5
+    },
+    {
+      name: "灯塔压轴",
+      recipient: "海岬守灯人",
+      parcel: "家书与热茶",
+      parcelColor: "#ffd6a5",
+      kiteColor: "#ff595e",
+      kiteAccent: "#ffca3a",
+      wind: { x: 64, y: -3 },
+      buildings: [
+        { x: 20,  w: 150, y: 460, wall: "#fff3e0", roof: "#d96b43", kind: "post" },
+        { x: 230, w: 125, y: 520, wall: "#fff8ee", roof: "#d96b43", chimney: 292 },
+        { x: 430, w: 130, y: 420, wall: "#fdf2e3", roof: "#c85a38" },
+        { x: 630, w: 140, y: 530, wall: "#fff7ec", roof: "#e07a5f", chimney: 700 },
+        { x: 840, w: 125, y: 405, wall: "#f9efe2", roof: "#d96b43", chimney: 902 },
+        { x: 1085, w: 110, y: 280, wall: "#fffaf2", roof: "#c93c32", kind: "lighthouse" }
+      ],
+      thermals: [
+        { x: 292, w: 90, top: 115, bottom: 520, strength: 255 },
+        { x: 700, w: 94, top: 100, bottom: 530, strength: 270 },
+        { x: 902, w: 94, top: 90, bottom: 405, strength: 260 }
+      ],
+      gusts: [
+        { x: 380, y: 150, w: 200, h: 115, vx: 120, vy: -22 },
+        { x: 740, y: 195, w: 185, h: 105, vx: 115, vy: 18 }
+      ],
+      lines: [
+        { x1: 350, y1: 425, x2: 435, y2: 425 },
+        { x1: 555, y1: 430, x2: 638, y2: 430 }
+      ],
+      gulls: [
+        { x: 520, y: 215, baseX: 520, baseY: 215, rangeX: 105, speed: 2.1, phase: 0.2 },
+        { x: 865, y: 165, baseX: 865, baseY: 165, rangeX: 110, speed: 2.4, phase: 1.9 }
+      ],
+      target: { x: 1140, y: 271, w: 98, label: "灯塔阳台" },
+      parTime: 14.5
+    }
+  ];
+
+  // ---------- Persistence ----------
+  const STORE_KEY = "rooftop_kite_post_v1";
+  let saveData = { stars: {}, best: {} };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) saveData = JSON.parse(raw);
+  } catch (e) {}
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(saveData)); } catch (e) {}
+  }
+
+  // ---------- State ----------
+  let stageIdx = 0;
+  let mode = "ready"; // ready | flying | returning | delivered
+  let time = 0;
+  let flightTime = 0;
+  let gullHits = 0;
+  let clothHits = 0;
+
+  const keys = { pull: false, dive: false, left: false, right: false };
+  const kite = {
+    x: POST_X + 36, y: POST_Y - 26,
+    vx: 0, vy: 0,
+    angle: -0.35,
+    tension: 0,
+    tail: [],
+    hasParcel: true,
+    bob: 0
+  };
+  const parcel = { x: 0, y: 0, vx: 0, vy: 0, active: false, angle: 0 };
+  const plane = { x: 0, y: 0, sx: 0, sy: 0, t: 0, reason: "" };
+  const particles = [];
+  const clouds = Array.from({ length: 7 }, (_, i) => ({
+    x: i * 210 + Math.random() * 80,
+    y: 55 + Math.random() * 165,
+    s: 0.7 + Math.random() * 0.7,
+    v: 12 + Math.random() * 16
+  }));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function resetTail() {
+    kite.tail = Array.from({ length: 14 }, (_, i) => ({
+      x: kite.x - i * 8,
+      y: kite.y + i * 2
+    }));
+  }
+
+  function loadStage(idx) {
+    stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+    const st = STAGES[stageIdx];
+    mode = "ready";
+    flightTime = 0;
+    gullHits = 0;
+    clothHits = 0;
+    kite.x = POST_X + 42;
+    kite.y = POST_Y - 34;
+    kite.vx = 0;
+    kite.vy = 0;
+    kite.angle = -0.32;
+    kite.tension = 0;
+    kite.hasParcel = true;
+    resetTail();
+    parcel.active = false;
+    particles.length = 0;
+
+    // Reset gull states
+    st.gulls.forEach(g => {
+      g.x = g.baseX; g.y = g.baseY;
+      g.cool = 0;
+    });
+
+    document.getElementById("stageName").textContent = `第 ${stageIdx + 1} 关 · ${st.name}`;
+    document.getElementById("stageSub").textContent = `收件人：${st.recipient} · ${st.parcel}`;
+    const knots = Math.round(Math.hypot(st.wind.x, st.wind.y) / 14);
+    document.getElementById("windText").textContent = `${st.wind.x > 55 ? "海风" : "微风"} ${knots} 节`;
+    document.getElementById("windArrow").style.transform = `rotate(${Math.round(Math.atan2(st.wind.y, st.wind.x) * 180 / Math.PI)}deg)`;
+    updateStageGrid();
+  }
+
+  function launchKite() {
+    if (mode !== "ready") return;
+    mode = "flying";
+    kite.vx = 185;
+    kite.vy = -155;
+    flightTime = 0;
+    sfxLaunch();
+    burst(kite.x, kite.y, "#fffaf0", 10);
+    showToast("顺风起飞！靠近阳台按 F 投递");
+  }
+
+  function dropParcel() {
+    if (mode !== "flying" || !kite.hasParcel) return;
+    kite.hasParcel = false;
+    parcel.active = true;
+    parcel.x = kite.x;
+    parcel.y = kite.y + 18;
+    parcel.vx = kite.vx * 0.42;
+    parcel.vy = Math.max(25, kite.vy * 0.25);
+    parcel.angle = 0;
+    sfxDrop();
+    burst(parcel.x, parcel.y, "#fff4d9", 8);
+  }
+
+  function foldBack(reason) {
+    if (mode === "returning" || mode === "delivered") return;
+    mode = "returning";
+    plane.sx = parcel.active ? parcel.x : kite.x;
+    plane.sy = parcel.active ? parcel.y : kite.y;
+    plane.x = plane.sx;
+    plane.y = plane.sy;
+    plane.t = 0;
+    plane.reason = reason;
+    parcel.active = false;
+    sfxFold();
+    burst(plane.sx, plane.sy, "#fffaf0", 12);
+    showToast(reason);
+  }
+
+  function burst(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 35 + Math.random() * 115;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 30,
+        r: 2.5 + Math.random() * 3.5,
+        life: 0.5 + Math.random() * 0.45,
+        maxLife: 0.95,
+        color
+      });
+    }
+  }
+
+  function completeDelivery() {
+    mode = "delivered";
+    sfxBell();
+    const st = STAGES[stageIdx];
+    burst(st.target.x, st.target.y - 18, "#ffca3a", 22);
+    burst(st.target.x, st.target.y - 18, "#fffaf0", 14);
+    burst(st.target.x, st.target.y - 18, "#e76f51", 12);
+
+    let stars = 1;
+    if (gullHits === 0) stars++;
+    if (flightTime <= st.parTime) stars++;
+    const prevS = saveData.stars[stageIdx] || 0;
+    if (stars > prevS) saveData.stars[stageIdx] = stars;
+    const prevB = saveData.best[stageIdx];
+    if (prevB === undefined || flightTime < prevB) saveData.best[stageIdx] = flightTime;
+    persist();
+
+    document.getElementById("winTitle").textContent = `${st.recipient} 签收成功！`;
+    document.getElementById("winStars").innerHTML =
+      [1, 2, 3].map(n => `<span class="${n <= stars ? "star-on" : "star-off"}">★</span>`).join("");
+    document.getElementById("winDesc").textContent =
+      stars === 3 ? "完美飞行！既没惊动海鸥，又赶上了最舒服的一阵海风。" :
+      gullHits > 0 ? "包裹平安送达，下次试试俯冲躲开海鸥能拿满三星！" :
+      "稳稳送到！再快一点就能拿满三颗邮戳星。";
+    document.getElementById("winTime").textContent = `${flightTime.toFixed(1)}s`;
+    document.getElementById("winParcel").textContent = gullHits === 0 ? "完好无损" : `被啄 ${gullHits} 次`;
+    document.getElementById("winNextBtn").textContent = stageIdx < STAGES.length - 1 ? "下一航线 →" : "回到第 1 关";
+    document.getElementById("winModal").classList.add("show");
+    updateStageGrid();
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    time += dt;
+    const st = STAGES[stageIdx];
+
+    // Clouds
+    for (const c of clouds) {
+      c.x += (c.v + st.wind.x * 0.25) * dt;
+      if (c.x > W + 160) c.x = -160;
+    }
+
+    // Smoke puffs from chimneys
+    for (const b of st.buildings) {
+      if (b.chimney && Math.random() < dt * 7) {
+        particles.push({
+          x: b.chimney + (Math.random() - 0.5) * 10,
+          y: b.y - 26,
+          vx: st.wind.x * 0.12 + (Math.random() - 0.5) * 12,
+          vy: -48 - Math.random() * 24,
+          r: 6 + Math.random() * 6,
+          life: 1.6 + Math.random() * 0.9,
+          maxLife: 2.5,
+          color: "rgba(255,250,242,0.55)",
+          smoke: true
+        });
+      }
+    }
+
+    // Update gulls
+    for (const g of st.gulls) {
+      g.x = g.baseX + Math.sin(time * g.speed + g.phase) * g.rangeX;
+      g.y = g.baseY + Math.cos(time * g.speed * 1.4 + g.phase) * 26;
+      if (g.cool > 0) g.cool -= dt;
+    }
+
+    // Update kite
+    if (mode === "ready") {
+      kite.bob += dt * 3;
+      kite.y = POST_Y - 34 + Math.sin(kite.bob) * 6;
+      kite.angle = -0.32 + Math.sin(kite.bob * 0.8) * 0.08;
+    } else if (mode === "flying") {
+      flightTime += dt;
+      // Base gravity & sea breeze
+      let ax = st.wind.x * 0.95;
+      let ay = 165 + st.wind.y * 0.6;
+
+      // Control inputs
+      if (keys.pull) {
+        ay -= 315;
+        ax += 52;
+        kite.tension = Math.min(1, kite.tension + dt * 5);
+      } else {
+        kite.tension = Math.max(0, kite.tension - dt * 4);
+      }
+      if (keys.dive) {
+        ay += 245;
+        ax += 118;
+      }
+      if (keys.left) ax -= 130;
+      if (keys.right) ax += 110;
+
+      // Thermal updrafts
+      for (const th of st.thermals) {
+        if (kite.x > th.x - th.w / 2 && kite.x < th.x + th.w / 2 && kite.y > th.top && kite.y < th.bottom) {
+          ay -= th.strength;
+          ax += 12;
+        }
+      }
+
+      // Gust tunnels
+      for (const gu of st.gusts) {
+        if (kite.x > gu.x && kite.x < gu.x + gu.w && kite.y > gu.y && kite.y < gu.y + gu.h) {
+          ax += gu.vx;
+          ay += gu.vy;
+        }
+      }
+
+      // Air drag
+      kite.vx += ax * dt;
+      kite.vy += ay * dt;
+      kite.vx *= Math.pow(0.46, dt);
+      kite.vy *= Math.pow(0.38, dt);
+
+      // Gentle max speed clamp
+      kite.vx = Math.max(-180, Math.min(340, kite.vx));
+      kite.vy = Math.max(-280, Math.min(310, kite.vy));
+
+      kite.x += kite.vx * dt;
+      kite.y += kite.vy * dt;
+
+      // Keep top sky soft
+      if (kite.y < 36) { kite.y = 36; kite.vy = Math.max(0, kite.vy); }
+      if (kite.x < 40) { kite.x = 40; kite.vx = Math.max(20, kite.vx); }
+
+      kite.angle = Math.max(-0.75, Math.min(0.68, Math.atan2(kite.vy, Math.max(90, kite.vx))));
+
+      // Clothesline gentle snag
+      for (const ln of st.lines) {
+        const minX = Math.min(ln.x1, ln.x2), maxX = Math.max(ln.x1, ln.x2);
+        const sagY = ln.y1 + 12;
+        if (kite.x > minX - 10 && kite.x < maxX + 10 && Math.abs(kite.y - sagY) < 18) {
+          if (Math.hypot(kite.vx, kite.vy) > 65) {
+            kite.vx *= 0.65;
+            kite.vy *= 0.5;
+            clothHits++;
+            sfxCloth();
+            burst(kite.x, sagY, "#ffffff", 5);
+          }
+        }
+      }
+
+      // Seagull bump
+      for (const g of st.gulls) {
+        if (g.cool <= 0 && Math.hypot(kite.x - g.x, kite.y - g.y) < 34) {
+          g.cool = 1.6;
+          gullHits++;
+          kite.vy = Math.max(kite.vy + 120, 140);
+          kite.vx *= 0.72;
+          sfxGull();
+          burst(g.x, g.y, "#ffffff", 9);
+          showToast("海鸥来啄点心啦！试试 ↓ 俯冲甩开");
+        }
+      }
+
+      // Gentle magnetic drop-assist? Only if player clicks drop, keep full control!
+      // Check building / sea collisions
+      if (kite.y > SEA_Y - 12) {
+        foldBack("落进海里啦，信件折成纸飞机飞回屋顶~");
+      } else if (kite.x > W + 50) {
+        foldBack("飞过头啦，顺风滑回屋顶再试一次~");
+      } else {
+        for (const b of st.buildings) {
+          if (b.kind === "post") continue;
+          if (kite.x > b.x + 8 && kite.x < b.x + b.w - 8 && kite.y > b.y - 6) {
+            foldBack("轻轻蹭到屋顶啦，纸飞机带你重飞~");
+            break;
+          }
+        }
+      }
+    } else if (mode === "returning") {
+      plane.t += dt * 1.15;
+      const u = Math.min(1, plane.t);
+      const ease = 1 - Math.pow(1 - u, 3);
+      plane.x = plane.sx + (POST_X + 36 - plane.sx) * ease;
+      plane.y = plane.sy + (POST_Y - 34 - plane.sy) * ease - Math.sin(u * Math.PI) * 145;
+      if (u >= 1) loadStage(stageIdx);
+    }
+
+    // Update falling parcel
+    if (parcel.active) {
+      parcel.vx += (st.wind.x * 0.28) * dt;
+      parcel.vy += 290 * dt;
+      parcel.vx *= Math.pow(0.55, dt);
+      parcel.x += parcel.vx * dt;
+      parcel.y += parcel.vy * dt;
+      parcel.angle += dt * (parcel.vx * 0.015);
+
+      const tg = st.target;
+      // Check delivery hit (generous balcony basket zone)
+      if (Math.abs(parcel.x - tg.x) < tg.w * 0.56 && parcel.y >= tg.y - 36 && parcel.y <= tg.y + 34) {
+        parcel.active = false;
+        completeDelivery();
+      } else if (parcel.y > SEA_Y) {
+        parcel.active = false;
+        foldBack("包裹掉进海里了，纸飞机帮你带回来~");
+      } else {
+        for (const b of st.buildings) {
+          if (b.kind === "post") continue;
+          if (parcel.x > b.x && parcel.x < b.x + b.w && parcel.y > b.y) {
+            parcel.active = false;
+            foldBack("偏了一点点落在屋顶，再来一次！");
+            break;
+          }
+        }
+      }
+    }
+
+    // Update kite tail ribbon
+    if (kite.tail.length > 0) {
+      kite.tail[0].x = kite.x - Math.cos(kite.angle) * 20;
+      kite.tail[0].y = kite.y - Math.sin(kite.angle) * 20 + 6;
+      for (let i = 1; i < kite.tail.length; i++) {
+        const prev = kite.tail[i - 1];
+        const cur = kite.tail[i];
+        cur.x -= (st.wind.x * 0.06) * dt;
+        cur.y += Math.sin(time * 9 + i * 0.7) * 18 * dt + 14 * dt;
+        const dx = cur.x - prev.x, dy = cur.y - prev.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const seg = 9;
+        cur.x = prev.x + (dx / dist) * seg;
+        cur.y = prev.y + (dy / dist) * seg;
+      }
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (!p.smoke) p.vy += 120 * dt;
+      else p.r += dt * 10;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  // ---------- Render ----------
+  function drawSky() {
+    const grad = ctx.createLinearGradient(0, 0, 0, SEA_Y);
+    grad.addColorStop(0, "#5ca4d6");
+    grad.addColorStop(0.55, "#a6d5eb");
+    grad.addColorStop(1, "#ffe5c2");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, SEA_Y);
+
+    // Warm sun
+    const sx = 1090, sy = 115;
+    const sunHalo = ctx.createRadialGradient(sx, sy, 20, sx, sy, 145);
+    sunHalo.addColorStop(0, "rgba(255, 248, 214, 0.95)");
+    sunHalo.addColorStop(0.35, "rgba(255, 230, 160, 0.42)");
+    sunHalo.addColorStop(1, "rgba(255, 224, 150, 0)");
+    ctx.fillStyle = sunHalo;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 145, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff8dc";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant coastal hills silhouette
+    ctx.fillStyle = "rgba(116, 165, 194, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(0, SEA_Y);
+    ctx.quadraticCurveTo(220, 505, 480, 575);
+    ctx.quadraticCurveTo(790, 490, 1080, 555);
+    ctx.lineTo(W, 520);
+    ctx.lineTo(W, SEA_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fluffy clouds
+    for (const c of clouds) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.s, c.s);
+      ctx.fillStyle = "rgba(255, 252, 246, 0.85)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.arc(28, -8, 32, 0, Math.PI * 2);
+      ctx.arc(62, 0, 24, 0, Math.PI * 2);
+      ctx.arc(30, 10, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawSea() {
+    const seaGrad = ctx.createLinearGradient(0, SEA_Y, 0, H);
+    seaGrad.addColorStop(0, "#1f6f9c");
+    seaGrad.addColorStop(1, "#134768");
+    ctx.fillStyle = seaGrad;
+    ctx.fillRect(0, SEA_Y, W, H - SEA_Y);
+
+    // Sparkling wave ribbons
+    ctx.strokeStyle = "rgba(255, 250, 232, 0.45)";
+    ctx.lineWidth = 2.5;
+    for (let row = 0; row < 3; row++) {
+      const y = SEA_Y + 18 + row * 22;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 28) {
+        const wy = y + Math.sin(x * 0.025 + time * 2.1 + row * 1.4) * 4;
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawWindZones(st) {
+    // Thermals
+    for (const th of st.thermals) {
+      const tg = ctx.createLinearGradient(th.x, th.bottom, th.x, th.top);
+      tg.addColorStop(0, "rgba(255, 248, 224, 0.28)");
+      tg.addColorStop(0.6, "rgba(255, 250, 235, 0.14)");
+      tg.addColorStop(1, "rgba(255, 250, 235, 0)");
+      ctx.fillStyle = tg;
+      ctx.fillRect(th.x - th.w / 2, th.top, th.w, th.bottom - th.top);
+
+      // Rising wind ribbons
+      ctx.strokeStyle = "rgba(255, 252, 240, 0.58)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const offset = ((time * 95 + i * 110) % (th.bottom - th.top));
+        const yy = th.bottom - offset;
+        const xx = th.x + (i - 1) * 24 + Math.sin(yy * 0.04 + time * 3) * 6;
+        ctx.beginPath();
+        ctx.moveTo(xx, yy);
+        ctx.lineTo(xx + Math.sin(yy * 0.05) * 4, Math.max(th.top, yy - 32));
+        ctx.stroke();
+        // tiny upward chevron
+        ctx.beginPath();
+        ctx.moveTo(xx - 4, Math.max(th.top, yy - 26));
+        ctx.lineTo(xx, Math.max(th.top, yy - 34));
+        ctx.lineTo(xx + 4, Math.max(th.top, yy - 26));
+        ctx.stroke();
+      }
+    }
+
+    // Gust tunnels
+    for (const gu of st.gusts) {
+      ctx.fillStyle = "rgba(116, 214, 218, 0.16)";
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(gu.x, gu.y, gu.w, gu.h, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const p = ((time * 130 + i * 55) % gu.w);
+        const sx = gu.x + p;
+        const sy = gu.y + 22 + i * 24;
+        const len = Math.min(34, gu.x + gu.w - sx);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + len, sy + (gu.vy / 25));
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawBuildings(st) {
+    for (const b of st.buildings) {
+      // Wall
+      ctx.fillStyle = b.wall;
+      ctx.fillRect(b.x, b.y, b.w, SEA_Y - b.y + 8);
+      // Subtle wall shade
+      ctx.fillStyle = "rgba(180, 140, 100, 0.10)";
+      ctx.fillRect(b.x + b.w - 18, b.y, 18, SEA_Y - b.y + 8);
+
+      // Chimney
+      if (b.chimney) {
+        ctx.fillStyle = "#c96f4a";
+        ctx.fillRect(b.chimney - 11, b.y - 30, 22, 28);
+        ctx.fillStyle = "#a85231";
+        ctx.fillRect(b.chimney - 14, b.y - 34, 28, 7);
+      }
+
+      // Lighthouse stripe & lantern
+      if (b.kind === "lighthouse") {
+        ctx.fillStyle = "#d94e41";
+        for (let sy = b.y + 38; sy < SEA_Y; sy += 76) {
+          ctx.fillRect(b.x, sy, b.w, 34);
+        }
+        // Lantern room
+        ctx.fillStyle = "#2b3a4a";
+        ctx.fillRect(b.x + 14, b.y - 46, b.w - 28, 46);
+        ctx.fillStyle = "#fff3b0";
+        ctx.fillRect(b.x + 24, b.y - 36, b.w - 48, 28);
+        // Rotating beam
+        ctx.fillStyle = "rgba(255, 244, 180, 0.18)";
+        ctx.beginPath();
+        ctx.moveTo(b.x + b.w / 2, b.y - 22);
+        ctx.lineTo(b.x + b.w / 2 - 190, b.y - 75 + Math.sin(time * 1.4) * 35);
+        ctx.lineTo(b.x + b.w / 2 - 190, b.y + 25 + Math.sin(time * 1.4) * 35);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Arched windows
+      ctx.fillStyle = "#3a6b8c";
+      const cols = Math.max(2, Math.floor(b.w / 48));
+      for (let r = 0; r < 3; r++) {
+        const wy = b.y + 32 + r * 58;
+        if (wy > SEA_Y - 30) break;
+        for (let c = 0; c < cols; c++) {
+          const wx = b.x + 20 + c * ((b.w - 40) / Math.max(1, cols - 1 || 1));
+          if (cols === 1) continue;
+          ctx.beginPath();
+          ctx.roundRect(wx - 9, wy, 18, 26, [9, 9, 2, 2]);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 240, 190, 0.45)";
+          ctx.fillRect(wx - 6, wy + 5, 5, 16);
+          ctx.fillStyle = "#3a6b8c";
+        }
+      }
+
+      // Clock face
+      if (b.kind === "clock") {
+        const cx = b.x + b.w / 2, cy = b.y + 52;
+        ctx.fillStyle = "#fffaf0";
+        ctx.strokeStyle = "#8a5c3a";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#243447";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(time * 0.5) * 14, cy + Math.sin(time * 0.5) * 14);
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + 8, cy - 9);
+        ctx.stroke();
+      }
+
+      // Terracotta roof
+      ctx.fillStyle = b.roof;
+      ctx.beginPath();
+      ctx.moveTo(b.x - 10, b.y + 8);
+      ctx.lineTo(b.x + 12, b.y - 12);
+      ctx.lineTo(b.x + b.w - 12, b.y - 12);
+      ctx.lineTo(b.x + b.w + 10, b.y + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Post office flag & tiny postmaster on starting roof
+      if (b.kind === "post") {
+        // Wooden flagpole
+        ctx.strokeStyle = "#6c4830";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 36, b.y - 12);
+        ctx.lineTo(b.x + 36, b.y - 64);
+        ctx.stroke();
+        // Fluttering postal pennant
+        ctx.fillStyle = "#f0a830";
+        ctx.beginPath();
+        ctx.moveTo(b.x + 36, b.y - 64);
+        ctx.lineTo(b.x + 70, b.y - 55 + Math.sin(time * 7) * 3);
+        ctx.lineTo(b.x + 36, b.y - 45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tiny postmaster silhouette
+        ctx.fillStyle = "#243447";
+        ctx.beginPath();
+        ctx.arc(POST_X - 6, POST_Y + 4, 8, 0, Math.PI * 2); // head
+        ctx.fill();
+        ctx.fillStyle = "#d96b43";
+        ctx.fillRect(POST_X - 13, POST_Y + 12, 14, 22); // coat
+        ctx.fillStyle = "#1f5f8b";
+        ctx.fillRect(POST_X - 15, POST_Y - 5, 19, 5); // cap brim
+      }
+    }
+  }
+
+  function drawTarget(st) {
+    const tg = st.target;
+    const pulse = Math.sin(time * 4) * 5;
+    // Soft glowing beacon halo
+    const rg = ctx.createRadialGradient(tg.x, tg.y - 18, 6, tg.x, tg.y - 18, 56 + pulse);
+    rg.addColorStop(0, "rgba(255, 214, 90, 0.55)");
+    rg.addColorStop(1, "rgba(255, 214, 90, 0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(tg.x, tg.y - 18, 56 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Balcony basket
+    ctx.fillStyle = "#8d5b34";
+    ctx.beginPath();
+    ctx.roundRect(tg.x - tg.w / 2, tg.y - 10, tg.w, 16, [3, 3, 8, 8]);
+    ctx.fill();
+    ctx.strokeStyle = "#f4e1c1";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Cute target marker above balcony
+    ctx.fillStyle = "#fffaf0";
+    ctx.strokeStyle = "#d96b43";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(tg.x - 42, tg.y - 60 + Math.sin(time * 3.5) * 4, 84, 24, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#b64e2a";
+    ctx.font = "700 12px -apple-system, 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tg.label, tg.x, tg.y - 48 + Math.sin(time * 3.5) * 4);
+  }
+
+  function drawClotheslines(st) {
+    const colors = ["#ffadad", "#ffd6a5", "#caffbf", "#9bf6ff", "#fefae0"];
+    for (const ln of st.lines) {
+      ctx.strokeStyle = "#6c584c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ln.x1, ln.y1);
+      ctx.quadraticCurveTo((ln.x1 + ln.x2) / 2, ln.y1 + 20, ln.x2, ln.y2);
+      ctx.stroke();
+
+      for (let i = 1; i <= 4; i++) {
+        const u = i / 5;
+        const cx = ln.x1 + (ln.x2 - ln.x1) * u;
+        const cy = ln.y1 + Math.sin(u * Math.PI) * 10;
+        const sway = Math.sin(time * 5 + i * 1.1) * 5;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(cx - 7, cy);
+        ctx.lineTo(cx + 7, cy);
+        ctx.lineTo(cx + 8 + sway, cy + 19);
+        ctx.lineTo(cx - 6 + sway, cy + 19);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawGulls(st) {
+    for (const g of st.gulls) {
+      const flap = Math.sin(time * 10 + g.phase) * 9;
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-18, flap);
+      ctx.quadraticCurveTo(-8, -10, 0, 0);
+      ctx.quadraticCurveTo(8, -10, 18, flap);
+      ctx.stroke();
+      // Beak
+      ctx.fillStyle = "#f0a830";
+      ctx.beginPath();
+      ctx.moveTo(0, -1);
+      ctx.lineTo(8, 2);
+      ctx.lineTo(0, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawKiteAndLine(st) {
+    if (mode === "returning") {
+      // Draw cute origami paper plane gliding home
+      const ang = Math.atan2((POST_Y - 34) - plane.sy, (POST_X + 36) - plane.sx);
+      ctx.save();
+      ctx.translate(plane.x, plane.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = "#fffaf0";
+      ctx.strokeStyle = "#d96b43";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(-14, -11);
+      ctx.lineTo(-8, 0);
+      ctx.lineTo(-14, 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // String (catenary curve)
+    const sx = POST_X + 2, sy = POST_Y + 12;
+    const midX = (sx + kite.x) / 2;
+    const sag = (1 - kite.tension) * Math.min(85, Math.hypot(kite.x - sx, kite.y - sy) * 0.16);
+    const midY = (sy + kite.y) / 2 + sag;
+    ctx.strokeStyle = kite.tension > 0.3 ? "rgba(255, 250, 238, 0.92)" : "rgba(255, 250, 238, 0.65)";
+    ctx.lineWidth = kite.tension > 0.3 ? 2.2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(midX, midY, kite.x, kite.y);
+    ctx.stroke();
+
+    // Fluttering silk tail
+    if (kite.tail.length > 1) {
+      ctx.strokeStyle = st.kiteAccent;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(kite.tail[0].x, kite.tail[0].y);
+      for (let i = 1; i < kite.tail.length; i++) {
+        ctx.lineTo(kite.tail[i].x, kite.tail[i].y);
+      }
+      ctx.stroke();
+      // Little paper bows
+      for (let i = 3; i < kite.tail.length; i += 4) {
+        ctx.fillStyle = st.kiteColor;
+        ctx.beginPath();
+        ctx.arc(kite.tail[i].x, kite.tail[i].y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Kite diamond
+    ctx.save();
+    ctx.translate(kite.x, kite.y);
+    ctx.rotate(kite.angle);
+    ctx.fillStyle = st.kiteColor;
+    ctx.beginPath();
+    ctx.moveTo(26, 0);
+    ctx.lineTo(-4, -20);
+    ctx.lineTo(-22, 0);
+    ctx.lineTo(-4, 20);
+    ctx.closePath();
+    ctx.fill();
+
+    // Accent half
+    ctx.fillStyle = st.kiteAccent;
+    ctx.beginPath();
+    ctx.moveTo(26, 0);
+    ctx.lineTo(-4, 20);
+    ctx.lineTo(-4, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bamboo cross spars
+    ctx.strokeStyle = "#fff5e4";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(26, 0);
+    ctx.lineTo(-22, 0);
+    ctx.moveTo(-4, -20);
+    ctx.lineTo(-4, 20);
+    ctx.stroke();
+    ctx.restore();
+
+    // Hanging parcel under kite
+    if (kite.hasParcel) {
+      const px = kite.x - 2, py = kite.y + 24;
+      ctx.strokeStyle = "#fff5e4";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(kite.x, kite.y + 6);
+      ctx.lineTo(px, py - 7);
+      ctx.stroke();
+      drawParcelIcon(px, py, st.parcelColor, 0);
+    }
+  }
+
+  function drawParcelIcon(x, y, color, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#8d5b34";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-10, -8, 20, 16, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Ribbon & wax seal
+    ctx.strokeStyle = "#d96b43";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -8); ctx.lineTo(0, 8);
+    ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#c93c32";
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Cover-fit logical 1280x720 nicely
+    const scale = Math.min(cw / W, ch / H);
+    const ox = (cw - W * scale) / 2;
+    const oy = (ch - H * scale) / 2;
+
+    // Fill letterbox seamlessly with sky/sea colors
+    ctx.fillStyle = "#5ca4d6";
+    ctx.fillRect(0, 0, cw, ch * 0.65);
+    ctx.fillStyle = "#134768";
+    ctx.fillRect(0, ch * 0.65, cw, ch * 0.35);
+
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+
+    const st = STAGES[stageIdx];
+    drawSky();
+    drawWindZones(st);
+    drawBuildings(st);
+    drawClotheslines(st);
+    drawTarget(st);
+    drawSea();
+    drawParticles();
+    drawGulls(st);
+    drawKiteAndLine(st);
+    if (parcel.active) drawParcelIcon(parcel.x, parcel.y, st.parcelColor, parcel.angle);
+
+    // Subtle start prompt right next to kite when ready
+    if (mode === "ready" && !document.getElementById("introModal").classList.contains("show")) {
+      ctx.fillStyle = "rgba(255, 250, 240, 0.92)";
+      ctx.beginPath();
+      ctx.roundRect(kite.x + 36, kite.y - 26, 152, 34, 17);
+      ctx.fill();
+      ctx.fillStyle = "#b64e2a";
+      ctx.font = "800 13px -apple-system, 'PingFang SC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("点击 / 按空格放飞 🪁", kite.x + 112, kite.y - 9);
+    }
+
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.035, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Stage UI ----------
+  function updateStageGrid() {
+    const grid = document.getElementById("stageGrid");
+    grid.innerHTML = "";
+    let totalStars = 0;
+    STAGES.forEach((st, i) => {
+      const s = saveData.stars[i] || 0;
+      totalStars += s;
+      const div = document.createElement("button");
+      div.type = "button";
+      div.className = "stage-item" + (i === stageIdx ? " active" : "");
+      div.innerHTML = `
+        <div class="si-top">
+          <span>${i + 1}. ${st.name}</span>
+          <span class="si-stars">${"★".repeat(s)}${"☆".repeat(3 - s)}</span>
+        </div>
+        <div class="si-sub">${st.recipient} · ${st.parcel}</div>
+      `;
+      div.onclick = () => {
+        document.getElementById("stageModal").classList.remove("show");
+        document.getElementById("introModal").classList.remove("show");
+        loadStage(i);
+      };
+      grid.appendChild(div);
+    });
+    document.getElementById("totalStarsText").textContent = `已收集 ${totalStars} / ${STAGES.length * 3} 颗邮戳星`;
+  }
+
+  // ---------- Controls ----------
+  document.addEventListener("keydown", e => {
+    const k = e.key;
+    if (k === " " || k === "ArrowUp" || k === "w" || k === "W") {
+      if (mode === "ready" && !document.getElementById("introModal").classList.contains("show")) launchKite();
+      keys.pull = true;
+      e.preventDefault();
+    } else if (k === "ArrowDown" || k === "s" || k === "S") {
+      keys.dive = true; e.preventDefault();
+    } else if (k === "ArrowLeft" || k === "a" || k === "A") {
+      keys.left = true;
+    } else if (k === "ArrowRight" || k === "d" || k === "D") {
+      keys.right = true;
+    } else if (k === "f" || k === "F" || k === "e" || k === "E") {
+      dropParcel();
+    } else if (k === "r" || k === "R") {
+      loadStage(stageIdx);
+    }
+  });
+  document.addEventListener("keyup", e => {
+    const k = e.key;
+    if (k === " " || k === "ArrowUp" || k === "w" || k === "W") keys.pull = false;
+    else if (k === "ArrowDown" || k === "s" || k === "S") keys.dive = false;
+    else if (k === "ArrowLeft" || k === "a" || k === "A") keys.left = false;
+    else if (k === "ArrowRight" || k === "d" || k === "D") keys.right = false;
+  });
+
+  canvas.addEventListener("pointerdown", e => {
+    ensureAudio();
+    if (document.getElementById("introModal").classList.contains("show")) return;
+    if (mode === "ready") launchKite();
+    else if (e.button === 2) keys.dive = true;
+    else keys.pull = true;
+  });
+  window.addEventListener("pointerup", () => { keys.pull = false; keys.dive = false; });
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+  const bindHold = (id, key) => {
+    const b = document.getElementById(id);
+    b.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      ensureAudio();
+      if (mode === "ready" && key === "pull") launchKite();
+      keys[key] = true;
+    });
+    b.addEventListener("pointerup", () => { keys[key] = false; });
+    b.addEventListener("pointerleave", () => { keys[key] = false; });
+  };
+  bindHold("pullBtn", "pull");
+  bindHold("diveBtn", "dive");
+  document.getElementById("dropBtn").onclick = e => { e.stopPropagation(); ensureAudio(); dropParcel(); };
+
+  document.getElementById("startBtn").onclick = () => {
+    ensureAudio();
+    document.getElementById("introModal").classList.remove("show");
+    launchKite();
+  };
+  document.getElementById("introStageBtn").onclick = () => {
+    document.getElementById("introModal").classList.remove("show");
+    document.getElementById("stageModal").classList.add("show");
+  };
+  document.getElementById("stageBtn").onclick = () => document.getElementById("stageModal").classList.add("show");
+  document.getElementById("stageCloseBtn").onclick = () => document.getElementById("stageModal").classList.remove("show");
+  document.getElementById("resetBtn").onclick = () => loadStage(stageIdx);
+  document.getElementById("muteBtn").onclick = () => {
+    muted = !muted;
+    document.getElementById("muteBtn").textContent = muted ? "🔇 静音" : "🔊 音效";
+  };
+  document.getElementById("winRetryBtn").onclick = () => {
+    document.getElementById("winModal").classList.remove("show");
+    loadStage(stageIdx);
+  };
+  document.getElementById("winNextBtn").onclick = () => {
+    document.getElementById("winModal").classList.remove("show");
+    loadStage(stageIdx < STAGES.length - 1 ? stageIdx + 1 : 0);
+  };
+
+  loadStage(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
