@@ -92,5 +92,14 @@ window.SITES = [
       { title: '余烬旅人', desc: '三幕牌组构筑 Roguelite：观察意图、组合遗物，在长夜里走出自己的战法', href: 'ReAmplus/EmberRoute/index.html' },
       { title: 'Recall 记忆工作台', desc: '本地优先的间隔重复学习：管理卡片、按记忆评分复习，并用统计追踪长期积累', href: 'ReAmplus/Recall/index.html' }
     ]
+  },
+  {
+    id: 'newyear',
+    name: '跨年',
+    color: '#ffb347',
+    desc: '新年的倒计时与祝福',
+    entries: [
+      { title: '2027 跨年倒计时', desc: '距 2027 年还有 · 倒数到 0 点放烟花', href: 'newyear/index.html' }
+    ]
   }
 ]
