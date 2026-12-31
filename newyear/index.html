@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 跨年倒计时</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    min-height: 100%;
+    background: radial-gradient(1200px 700px at 50% -10%, #1e2a5a 0%, #0b1026 45%, #05060f 100%);
+    color: #eaf0ff;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .wrap {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 18px;
+  }
+  .year {
+    font-size: clamp(52px, 14vw, 150px);
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff7d6 0%, #ffd76a 45%, #ff9d4d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgba(255, 190, 90, .35));
+    transition: transform .6s ease;
+  }
+  .sub {
+    font-size: clamp(14px, 3.4vw, 20px);
+    color: #a9b6da;
+    letter-spacing: .3em;
+  }
+  .clock {
+    display: flex;
+    gap: clamp(8px, 2.4vw, 22px);
+    margin-top: 10px;
+  }
+  .cell {
+    min-width: clamp(66px, 18vw, 112px);
+    padding: clamp(10px, 2.4vw, 18px) 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid rgba(255, 255, 255, .1);
+    backdrop-filter: blur(6px);
+  }
+  .num {
+    font-size: clamp(30px, 8.6vw, 60px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .lab { font-size: clamp(11px, 2.6vw, 14px); color: #8f9cc4; margin-top: 4px; letter-spacing: .15em; }
+  .note { font-size: clamp(12px, 2.8vw, 15px); color: #6f7aa0; margin-top: 6px; }
+  .burst { transform: scale(1.06); }
+  #win {
+    display: none;
+    position: relative;
+    z-index: 2;
+  }
+  #win.on { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  #win .big {
+    font-size: clamp(44px, 12vw, 120px);
+    font-weight: 800;
+    color: #fff3c4;
+    text-shadow: 0 0 30px rgba(255, 210, 110, .55), 0 0 90px rgba(255, 150, 60, .35);
+    animation: pop .9s ease both;
+  }
+  #win .line { font-size: clamp(15px, 3.6vw, 22px); color: #cfd8f6; letter-spacing: .12em; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+  .float { position: fixed; bottom: -40px; font-size: 22px; opacity: .0; animation: rise linear infinite; pointer-events: none; }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(0); opacity: 0; }
+    12% { opacity: .8; }
+    100% { transform: translateY(-110vh) rotate(24deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .float { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+  <div id="count">
+    <div class="year">2027</div>
+    <div class="sub">距 2027 年还有</div>
+    <div class="clock" id="clock">
+      <div class="cell"><div class="num" id="d">00</div><div class="lab">天</div></div>
+      <div class="cell"><div class="num" id="h">00</div><div class="lab">时</div></div>
+      <div class="cell"><div class="num" id="m">00</div><div class="lab">分</div></div>
+      <div class="cell"><div class="num" id="s">00</div><div class="lab">秒</div></div>
+    </div>
+    <div class="note">北京时间 2027-01-01 00:00:00</div>
+  </div>
+  <div id="win">
+    <div class="big">2027 · 新年快乐</div>
+    <div class="line" id="wish"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var TARGET = Date.parse('2027-01-01T00:00:00+08:00');
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var wishText = ['愿新的一年，所念皆所得，所行皆坦途。', '旧岁千般皆如意，新年万事定称心。', '慢慢走，也能走到想去的地方。', '去年的遗憾，今年都补上。', '新年快乐，记得许愿。'];
+  $('wish').textContent = wishText[Math.floor(Math.random() * wishText.length)];
+
+  /* ---- 背景星星 ---- */
+  var cv = $('sky'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var stars = [], parts = [];
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    var n = Math.round(W * H / 5200);
+    for (var i = 0; i < n; i++) {
+      stars.push({ x: Math.random() * W, y: Math.random() * H * 0.9, r: Math.random() * 1.3 + 0.2, p: Math.random() * 6.28, sp: Math.random() * 1.6 + 0.4 });
+    }
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  function burst(x, y, count, power) {
+    var hue = Math.floor(Math.random() * 360);
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2, v = Math.random() * power + power * 0.25;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: 0.008 + Math.random() * 0.014, h: hue + Math.random() * 40, r: Math.random() * 1.8 + 0.8 });
+    }
+  }
+  var t0 = 0, last = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(50, ts - last) || 16; last = ts;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.35 + 0.35 * Math.sin(ts * 0.001 * s.sp + s.p);
+      ctx.fillStyle = 'rgba(220,230,255,' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j];
+      p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.vy += 0.018 * dt / 16;
+      p.vx *= 0.992; p.vy *= 0.992; p.life -= p.dec * dt / 16;
+      if (p.life <= 0) { parts.splice(j, 1); continue; }
+      ctx.fillStyle = 'hsla(' + p.h + ',100%,' + (60 + p.life * 25) + '%,' + p.life.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+    if (newYearStarted) {
+      if (ts - t0 > 520) { t0 = ts; burst(W * (0.15 + Math.random() * 0.7), H * (0.12 + Math.random() * 0.45), 70, 5.2); }
+    }
+  }
+  requestAnimationFrame(frame);
+
+  var newYearStarted = false;
+  function tick() {
+    var now = Date.now(), left = TARGET - now;
+    if (left <= 0) {
+      if (!newYearStarted) {
+        newYearStarted = true;
+        $('count').style.display = 'none';
+        $('win').classList.add('on');
+        for (var k = 0; k < 5; k++) setTimeout(function () { burst(W * (0.2 + Math.random() * 0.6), H * (0.15 + Math.random() * 0.4), 90, 5.6); }, k * 180);
+        for (var f = 0; f < 26; f++) {
+          var el = document.createElement('div');
+          el.className = 'float';
+          el.textContent = ['🎉', '🎆', '✨', '🎊', '🧧', '🍚'][f % 6];
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.animationDuration = (7 + Math.random() * 8) + 's';
+          el.style.animationDelay = (Math.random() * 6) + 's';
+          el.style.fontSize = (16 + Math.random() * 18) + 'px';
+          document.body.appendChild(el);
+        }
+      }
+      return;
+    }
+    var sec = Math.floor(left / 1000);
+    var d = Math.floor(sec / 86400); sec -= d * 86400;
+    var h = Math.floor(sec / 3600); sec -= h * 3600;
+    var m = Math.floor(sec / 60); var s = sec - m * 60;
+    $('d').textContent = pad(d); $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
+    if (s === 0) { var c = $('clock'); c.classList.add('burst'); setTimeout(function () { c.classList.remove('burst'); }, 380); }
+    setTimeout(tick, 250);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
